@@ -276,6 +276,25 @@ export const studioApi = {
     return handleJson(res);
   },
 
+  async generateBrandImage(params: {
+    prompt: string;
+    aspectRatio?: string;
+    referenceAssetPaths?: string[];
+  }): Promise<{
+    imageUrl: string;
+    mimeType: string;
+    model: string;
+    prompt: string;
+    referencesUsed: string[];
+  }> {
+    const res = await fetch('/api/ai/image', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    });
+    return handleJson(res);
+  },
+
   async getSecurityAudit(): Promise<{
     entries: Array<{
       id: string;

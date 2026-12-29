@@ -1,16 +1,32 @@
 @import "tailwindcss";
 
 @theme {
+  /* Base Obsidian & Studio Surfaces */
   --color-obsidian: #050505;
-  --color-studio: #111111;
+  --color-studio: #0e1015;
+  --color-panel: #151821;
+  --color-elevated: #1c202b;
   --color-card: #171717;
-  --color-card-hover: #1e1e1e;
+  --color-card-hover: #212531;
+  --color-line: #2a2f3d;
+  --color-muted: #a1a7b5;
+
+  /* Signature Metallic Gold */
   --color-gold: #D4AF37;
   --color-gold-light: #F2D98A;
+  --color-gold-deep: #B89635;
   --color-gold-dim: rgba(212, 175, 55, 0.14);
-  --color-line: #262626;
-  --color-muted: #A1A1A1;
-  --color-explainer-teal: #06252B;
+
+  /* Rich Multi-Color Studio Track & Tool Accents */
+  --color-track-video: #14B8A6;
+  --color-track-char: #8B5CF6;
+  --color-track-text: #F59E0B;
+  --color-track-voice: #10B981;
+  --color-track-sfx: #F43F5E;
+  --color-track-music: #38BDF8;
+
+  /* Chai / Explainer Backdrop Colors */
+  --color-explainer-teal: #062830;
   --color-explainer-purple: #1A0E2E;
 
   --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -22,7 +38,7 @@
   html,
   body {
     background-color: #050505;
-    color: #FFFFFF;
+    color: #F5F5F5;
     font-family: var(--font-sans);
     letter-spacing: 0.01em;
   }
@@ -36,15 +52,19 @@
     outline-color: #D4AF37;
   }
 
+  input[type="range"] {
+    accent-color: #D4AF37;
+  }
+
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #0b0b0b;
+    background: #0a0c10;
   }
   ::-webkit-scrollbar-thumb {
-    background: #2a2a2a;
+    background: #2f3545;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
@@ -53,20 +73,32 @@
 }
 
 .gold-glow {
-  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.25), 0 12px 36px -12px rgba(212, 175, 55, 0.18);
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.28), 0 12px 32px -12px rgba(212, 175, 55, 0.2);
 }
 
-.gold-glow-subtle {
-  box-shadow: 0 0 24px -8px rgba(212, 175, 55, 0.22);
+.studio-surface {
+  background: linear-gradient(180deg, #13161f 0%, #0d0f15 100%);
+  border: 1px solid #262b38;
 }
 
 .chuskify-grid-bg {
-  background-color: #06252B;
+  background-color: #062830;
   background-image:
-    linear-gradient(135deg, rgba(6, 37, 43, 0.92) 0%, rgba(26, 14, 46, 0.94) 100%),
-    linear-gradient(rgba(212, 175, 55, 0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(212, 175, 55, 0.09) 1px, transparent 1px);
+    linear-gradient(135deg, rgba(6, 40, 48, 0.92) 0%, rgba(26, 14, 46, 0.94) 100%),
+    linear-gradient(rgba(212, 175, 55, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212, 175, 55, 0.1) 1px, transparent 1px);
   background-size: 100% 100%, 28px 28px, 28px 28px;
+}
+
+.editor-checker {
+  background-color: #090b10;
+  background-image:
+    linear-gradient(45deg, #111520 25%, transparent 25%),
+    linear-gradient(-45deg, #111520 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #111520 75%),
+    linear-gradient(-45deg, transparent 75%, #111520 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
 }
 
 .tabular-nums {

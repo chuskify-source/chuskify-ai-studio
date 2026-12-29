@@ -1,16 +1,17 @@
 import type { AdapterConnectionInfo } from '../../src/types/studio';
 import { geminiTextAdapter } from './aiTextAdapter';
+import { isMongoConfigured, isMongoConnected } from './mongooseRepository';
 import type { AdapterStatusProvider } from './types';
 
 export const adapterStatusProvider: AdapterStatusProvider = {
   getStatuses(): AdapterConnectionInfo[] {
     const geminiConnected = geminiTextAdapter.isConfigured();
-    const dbConnected = Boolean(process.env.DATABASE_URL);
-    const imageConnected = Boolean(process.env.IMAGE_PROVIDER_API_KEY);
+    const dbConfigured = isMongoConfigured();
+    const dbConnected = isMongoConnected();
+    const imageConnected = geminiConnected;
     const videoConnected = Boolean(process.env.VIDEO_PROVIDER_API_KEY);
-    const ttsConnected = Boolean(process.env.TTS_PROVIDER_API_KEY);
+    const ttsConnected = geminiConnected || Boolean(process.env.TTS_PROVIDER_API_KEY);
     const ffmpegConnected = Boolean(process.env.FFMPEG_PATH);
-    const analyticsConnected = Boolean(process.env.SOCIAL_ANALYTICS_API_KEY);
 
     return [
       {
@@ -23,40 +24,42 @@ export const adapterStatusProvider: AdapterStatusProvider = {
         mode: geminiConnected ? 'live' : 'demo_fallback',
         phase: 'Phase 1',
         description:
-          'Powers autonomous AI Idea Lab, Script Writer, Storyboard breakdown, Hinglish/Hindi/English AI Chat Director, and Cover & Caption copy.',
+          'Powers autonomous AI Idea Lab, Script Writer, multi-scene Storyboard breakdown, Hinglish/Hindi/English AI Chat Director, and Cover & Caption copy.',
         activeCapability: geminiConnected
           ? 'Live server-side generation enabled'
           : 'Demo workflow active — add GEMINI_API_KEY in Settings > Secrets',
       },
       {
         id: 'database',
-        name: 'Project Database',
+        name: 'Project Database (Mongoose)',
         category: 'Persistence',
-        provider: dbConnected ? 'PostgreSQL' : 'Local File Repository (JSON Adapter)',
-        envVar: 'DATABASE_URL',
+        provider: dbConfigured ? 'MongoDB (Mongoose)' : 'Local File Repository (Mongoose-Ready)',
+        envVar: 'MONGODB_URI',
         connected: dbConnected,
         mode: dbConnected ? 'live' : 'demo_fallback',
         phase: 'Phase 1',
         description:
-          'Stores projects, version snapshots, scripts, scenes, characters, ideas, render jobs, and studio settings behind a replaceable repository interface.',
+          'Stores projects, version snapshots, scripts, scenes, characters, ideas, render jobs, and studio settings via Mongoose schema.',
         activeCapability: dbConnected
-          ? 'Connected to PostgreSQL'
-          : 'Persisting locally in ./data/studio-db.json until DATABASE_URL is connected',
+          ? 'Connected to MongoDB via Mongoose'
+          : dbConfigured
+          ? 'MONGODB_URI configured — connecting with safe local JSON mirror fallback'
+          : 'Persisting locally in ./data/studio-db.json until MONGODB_URI is set in Secrets',
       },
       {
         id: 'image-gen',
-        name: 'Scene & Character Image Generator',
+        name: 'AI Image Generator (Chat + Brand Refs)',
         category: 'Visual Generation',
-        provider: 'Pluggable Image Adapter (Imagen / External API)',
-        envVar: 'IMAGE_PROVIDER_API_KEY',
+        provider: 'Gemini Image (gemini-3.1-flash-lite-image)',
+        envVar: 'GEMINI_API_KEY',
         connected: imageConnected,
-        mode: imageConnected ? 'live' : 'demo_fallback',
+        mode: imageConnected ? 'live' : 'setup_required',
         phase: 'Phase 2',
         description:
-          'Generates consistent character sheets and custom storyboard scene art locked to reference descriptions.',
+          'Generates custom scene backgrounds, posters, and brand visuals right inside AI Chat using your uploaded Chuskify mascots as visual references (requires billing-enabled Gemini key).',
         activeCapability: imageConnected
-          ? 'External image provider ready'
-          : 'Using built-in Chuskify Animated Explainer SVG/Canvas renderer & bundled studio art',
+          ? 'Route /api/ai/image live with 15 uploaded Chuskify reference assets'
+          : 'Add GEMINI_API_KEY in Settings > Secrets to generate custom images',
       },
       {
         id: 'voice-tts',

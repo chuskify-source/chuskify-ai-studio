@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ReelProject, SceneItem } from '../types/studio';
+import type { ReelProject, SceneItem, VideoFrameStyle } from '../types/studio';
 import {
   drawChuskifySceneFrame,
   getCanvasDimensions,
@@ -15,6 +15,11 @@ interface SceneCanvasPreviewProps {
   customSubtitleText?: string;
   className?: string;
   animate?: boolean;
+  frameStyleOverride?: VideoFrameStyle;
+  showSafeGuides?: boolean;
+  showSelectionBox?: boolean;
+  draggable?: boolean;
+  onDragOffsetChange?: (offsetX: number, offsetY: number) => void;
 }
 
 export function SceneCanvasPreview({
@@ -26,9 +31,16 @@ export function SceneCanvasPreview({
   customSubtitleText,
   className = '',
   animate = false,
+  frameStyleOverride,
+  showSafeGuides = false,
+  showSelectionBox = false,
+  draggable = false,
+  onDragOffsetChange,
 }: SceneCanvasPreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const dragStateRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
   const [imageCache, setImageCache] = useState<Map<string, HTMLImageElement>>(new Map());
+  const [dragging, setDragging] = useState(false);
   const dims = getCanvasDimensions(project.aspectRatio, 'preview');
 
   useEffect(() => {
@@ -39,13 +51,15 @@ export function SceneCanvasPreview({
     return () => {
       active = false;
     };
-  }, [scene.previewImageUrl]);
+  }, [scene.previewImageUrl, scene.customImageUrl]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    const opts = { frameStyleOverride, showSafeGuides, showSelectionBox };
 
     if (!animate) {
       drawChuskifySceneFrame(
@@ -58,7 +72,8 @@ export function SceneCanvasPreview({
         globalProgress,
         imageCache,
         showSubtitles,
-        customSubtitleText
+        customSubtitleText,
+        opts
       );
       return;
     }
@@ -77,7 +92,8 @@ export function SceneCanvasPreview({
         globalProgress,
         imageCache,
         showSubtitles,
-        customSubtitleText
+        customSubtitleText,
+        opts
       );
       rafId = requestAnimationFrame(loop);
     };
@@ -88,20 +104,57 @@ export function SceneCanvasPreview({
     customSubtitleText,
     dims.height,
     dims.width,
+    frameStyleOverride,
     globalProgress,
     imageCache,
     project,
     scene,
     sceneProgress,
+    showSafeGuides,
+    showSelectionBox,
     showSubtitles,
   ]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!draggable || !onDragOffsetChange) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragStateRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: scene.mascotOffsetX ?? 0,
+      origY: scene.mascotOffsetY ?? 0,
+    };
+    setDragging(true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!dragging || !dragStateRef.current || !onDragOffsetChange || !canvasRef.current) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    const scaleX = dims.width / Math.max(1, rect.width);
+    const scaleY = dims.height / Math.max(1, rect.height);
+    const dx = (e.clientX - dragStateRef.current.startX) * scaleX;
+    const dy = (e.clientY - dragStateRef.current.startY) * scaleY;
+    const nextX = Math.max(-220, Math.min(220, Math.round(dragStateRef.current.origX + dx)));
+    const nextY = Math.max(-220, Math.min(220, Math.round(dragStateRef.current.origY + dy)));
+    onDragOffsetChange(nextX, nextY);
+  };
+
+  const handlePointerUp = () => {
+    dragStateRef.current = null;
+    setDragging(false);
+  };
 
   return (
     <canvas
       ref={canvasRef}
       width={dims.width}
       height={dims.height}
-      className={`block rounded-xl bg-[#06252B] ${className}`}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      title={draggable ? 'Drag on canvas to reposition character overlay' : undefined}
+      className={`block rounded-xl bg-[#062830] ${draggable ? (dragging ? 'cursor-grabbing' : 'cursor-grab') : ''} ${className}`}
     />
   );
 }

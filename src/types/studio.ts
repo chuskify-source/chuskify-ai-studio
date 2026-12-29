@@ -24,7 +24,32 @@ export type VideoObjective =
   | 'Entertainment'
   | 'Sales Conversion';
 
-export type AspectRatio = '9:16' | '16:9' | '1:1';
+export type AspectRatio = '9:16' | '16:9' | '1:1' | '4:5' | '21:9';
+
+export type VideoFrameStyle = 'clean' | 'mobile-reel' | 'cinema' | 'gold-studio' | 'polaroid';
+
+export type MascotPose = 'wave' | 'shield' | 'point' | 'cheer' | 'serve';
+
+export interface SceneEffects {
+  brightness: number; // 50..150 (100 default)
+  contrast: number; // 50..160 (100 default)
+  saturation: number; // 0..200 (100 default)
+  blur: number; // 0..10
+  vignette: number; // 0..100
+  grain: number; // 0..60
+  sepia: number; // 0..100
+}
+
+export interface SceneKeyframe {
+  id: string;
+  at: number; // 0..1 normalized within scene
+  scale: number;
+  offsetX: number; // -200..200 px
+  offsetY: number; // -200..200 px
+  rotation: number; // -45..45 deg
+  opacity: number; // 0..1
+  easing: 'linear' | 'ease-in' | 'ease-out' | 'ease-in-out';
+}
 
 export type VideoStyle =
   | 'Chuskify Animated Explainer'
@@ -136,6 +161,27 @@ export interface SceneItem {
   infographicWidget?: InfographicWidget;
   infographicItems?: string[];
   mascotEnabled?: boolean;
+  // Professional Video Editor per-scene manual controls
+  mascotPose?: MascotPose;
+  mascotSide?: 'left' | 'center' | 'right';
+  mascotScale?: number; // 0.5..1.8
+  mascotOffsetX?: number; // -220..220
+  mascotOffsetY?: number; // -220..220
+  mascotRotation?: number; // -45..45 deg
+  mascotOpacity?: number; // 0.1..1
+  mascotFlipX?: boolean;
+  useRealMascotPhoto?: boolean;
+  customImageUrl?: string;
+  customBgColor?: string;
+  sfxId?: string;
+  sfxVolume?: number; // 0..1
+  frameStyle?: VideoFrameStyle;
+  effects?: Partial<SceneEffects>;
+  textColor?: string;
+  textBg?: string;
+  textSize?: number; // 0.7..1.6 multiplier
+  textAlign?: 'left' | 'center' | 'right';
+  keyframes?: SceneKeyframe[];
 }
 
 export interface AuditLogEntry {
@@ -270,7 +316,16 @@ export interface ReelProject {
 export interface ProposedChange {
   id: string;
   summary: string;
-  target: 'script' | 'scene' | 'add_scene' | 'remove_scene' | 'build_storyboard' | 'voice' | 'duration' | 'ending_logo';
+  target:
+    | 'script'
+    | 'scene'
+    | 'add_scene'
+    | 'remove_scene'
+    | 'build_storyboard'
+    | 'generate_image'
+    | 'voice'
+    | 'duration'
+    | 'ending_logo';
   sceneId?: string;
   sceneNumber?: number;
   explanation: string;
@@ -287,6 +342,8 @@ export interface ChatMessage {
   timestamp: string;
   selectedSceneId?: string | null;
   proposedChange?: ProposedChange;
+  generatedImageUrl?: string;
+  generatedImagePrompt?: string;
   isError?: boolean;
 }
 

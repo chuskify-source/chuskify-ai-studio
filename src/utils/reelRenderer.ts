@@ -1,85 +1,30 @@
-import type { AspectRatio, BackgroundPreset, ReelProject, SceneItem } from '../types/studio';
+import { BG_PALETTES } from '../data/editorPresets';
+import type {
+  AspectRatio,
+  ReelProject,
+  SceneEffects,
+  SceneItem,
+  SceneKeyframe,
+  VideoFrameStyle,
+} from '../types/studio';
 import { drawAnimatedCartoonStage, resolveSceneWidget } from './cartoonScenes';
-
-const BG_PALETTES: Record<BackgroundPreset, { top: string; bottom: string; grid: string; accent: string }> = {
-  'security-green-grid': {
-    top: '#06261D',
-    bottom: '#0A1C16',
-    grid: 'rgba(52, 211, 153, 0.14)',
-    accent: '#34D399',
-  },
-  'auth-purple-grid': {
-    top: '#1C0D36',
-    bottom: '#0F0820',
-    grid: 'rgba(167, 139, 250, 0.14)',
-    accent: '#A78BFA',
-  },
-  'alert-red-grid': {
-    top: '#2B0B11',
-    bottom: '#14060A',
-    grid: 'rgba(248, 113, 113, 0.14)',
-    accent: '#F2D98A',
-  },
-  'teal-purple-grid': {
-    top: '#06252B',
-    bottom: '#1A0E2E',
-    grid: 'rgba(212, 175, 55, 0.11)',
-    accent: '#D4AF37',
-  },
-  'obsidian-gold': {
-    top: '#0A0A0A',
-    bottom: '#171308',
-    grid: 'rgba(212, 175, 55, 0.12)',
-    accent: '#F2D98A',
-  },
-  'mumbai-night': {
-    top: '#081826',
-    bottom: '#1E1133',
-    grid: 'rgba(116, 200, 224, 0.10)',
-    accent: '#F2D98A',
-  },
-  'chai-stall': {
-    top: '#112529',
-    bottom: '#2B1810',
-    grid: 'rgba(242, 217, 138, 0.10)',
-    accent: '#D4AF37',
-  },
-  'neon-terminal': {
-    top: '#160B2B',
-    bottom: '#062229',
-    grid: 'rgba(175, 135, 255, 0.11)',
-    accent: '#F2D98A',
-  },
-  'courtroom-grid': {
-    top: '#141720',
-    bottom: '#0A0F14',
-    grid: 'rgba(212, 175, 55, 0.09)',
-    accent: '#D4AF37',
-  },
-  custom: {
-    top: '#06252B',
-    bottom: '#1A0E2E',
-    grid: 'rgba(212, 175, 55, 0.11)',
-    accent: '#D4AF37',
-  },
-};
 
 export function getCanvasDimensions(ratio: AspectRatio, scale: 'preview' | 'export' = 'preview') {
   if (scale === 'export') {
     if (ratio === '16:9') return { width: 1280, height: 720 };
     if (ratio === '1:1') return { width: 960, height: 960 };
+    if (ratio === '4:5') return { width: 864, height: 1080 };
+    if (ratio === '21:9') return { width: 1344, height: 576 };
     return { width: 720, height: 1280 };
   }
   if (ratio === '16:9') return { width: 640, height: 360 };
   if (ratio === '1:1') return { width: 480, height: 480 };
+  if (ratio === '4:5') return { width: 432, height: 540 };
+  if (ratio === '21:9') return { width: 672, height: 288 };
   return { width: 405, height: 720 };
 }
 
-function wrapText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number
-): string[] {
+function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const words = text.split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let current = '';
@@ -96,33 +41,202 @@ function wrapText(
   return lines;
 }
 
+function applyEasing(t: number, easing: SceneKeyframe['easing']): number {
+  const clamped = Math.max(0, Math.min(1, t));
+  if (easing === 'ease-in') return clamped * clamped;
+  if (easing === 'ease-out') return 1 - (1 - clamped) * (1 - clamped);
+  if (easing === 'ease-in-out') {
+    return clamped < 0.5 ? 2 * clamped * clamped : 1 - Math.pow(-2 * clamped + 2, 2) / 2;
+  }
+  return clamped;
+}
+
+function interpolateKeyframes(
+  scene: SceneItem,
+  t: number
+): { scale: number; offsetX: number; offsetY: number; rotation: number; opacity: number } {
+  const base = {
+    scale: scene.mascotScale ?? 1,
+    offsetX: scene.mascotOffsetX ?? 0,
+    offsetY: scene.mascotOffsetY ?? 0,
+    rotation: scene.mascotRotation ?? 0,
+    opacity: scene.mascotOpacity ?? 1,
+  };
+  const kfs = scene.keyframes;
+  if (!kfs || kfs.length < 2) return base;
+  const sorted = [...kfs].sort((a, b) => a.at - b.at);
+  if (t <= sorted[0].at) {
+    return {
+      scale: sorted[0].scale,
+      offsetX: sorted[0].offsetX,
+      offsetY: sorted[0].offsetY,
+      rotation: sorted[0].rotation,
+      opacity: sorted[0].opacity,
+    };
+  }
+  const last = sorted[sorted.length - 1];
+  if (t >= last.at) {
+    return {
+      scale: last.scale,
+      offsetX: last.offsetX,
+      offsetY: last.offsetY,
+      rotation: last.rotation,
+      opacity: last.opacity,
+    };
+  }
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const a = sorted[i];
+    const b = sorted[i + 1];
+    if (t >= a.at && t <= b.at) {
+      const span = Math.max(0.0001, b.at - a.at);
+      const u = applyEasing((t - a.at) / span, b.easing || 'ease-in-out');
+      return {
+        scale: a.scale + (b.scale - a.scale) * u,
+        offsetX: a.offsetX + (b.offsetX - a.offsetX) * u,
+        offsetY: a.offsetY + (b.offsetY - a.offsetY) * u,
+        rotation: a.rotation + (b.rotation - a.rotation) * u,
+        opacity: a.opacity + (b.opacity - a.opacity) * u,
+      };
+    }
+  }
+  return base;
+}
+
+function drawFrameOverlay(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  frameStyle: VideoFrameStyle,
+  showSafeGuides: boolean
+) {
+  if (frameStyle === 'cinema') {
+    const barH = Math.round(height * 0.085);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, width, barH);
+    ctx.fillRect(0, height - barH, width, barH);
+  } else if (frameStyle === 'mobile-reel') {
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(4, 4, width - 8, height - 8, 28);
+    ctx.stroke();
+    // Notch pill
+    ctx.fillStyle = '#050505';
+    ctx.beginPath();
+    ctx.roundRect(width / 2 - 42, 8, 84, 14, 7);
+    ctx.fill();
+    // Home bar
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath();
+    ctx.roundRect(width / 2 - 48, height - 10, 96, 4, 2);
+    ctx.fill();
+  } else if (frameStyle === 'gold-studio') {
+    const inset = 10;
+    const len = Math.round(Math.min(width, height) * 0.08);
+    ctx.strokeStyle = '#D4AF37';
+    ctx.lineWidth = 3;
+    // Four corner brackets
+    ctx.beginPath();
+    ctx.moveTo(inset, inset + len);
+    ctx.lineTo(inset, inset);
+    ctx.lineTo(inset + len, inset);
+    ctx.moveTo(width - inset - len, inset);
+    ctx.lineTo(width - inset, inset);
+    ctx.lineTo(width - inset, inset + len);
+    ctx.moveTo(inset, height - inset - len);
+    ctx.lineTo(inset, height - inset);
+    ctx.lineTo(inset + len, height - inset);
+    ctx.moveTo(width - inset - len, height - inset);
+    ctx.lineTo(width - inset, height - inset);
+    ctx.lineTo(width - inset, height - inset - len);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(242, 217, 138, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(inset + 5, inset + 5, width - (inset + 5) * 2, height - (inset + 5) * 2);
+  } else if (frameStyle === 'polaroid') {
+    const border = Math.round(width * 0.032);
+    ctx.strokeStyle = '#F5F2EB';
+    ctx.lineWidth = border;
+    ctx.strokeRect(border / 2, border / 2, width - border, height - border);
+    ctx.fillStyle = '#F5F2EB';
+    ctx.fillRect(0, height - border * 2.2, width, border * 2.2);
+    ctx.fillStyle = '#111111';
+    ctx.font = `700 ${Math.max(10, Math.round(width * 0.028))}px "Plus Jakarta Sans", sans-serif`;
+    const lbl = 'CHUSKIFY CREATOR EDITION';
+    ctx.fillText(lbl, width / 2 - ctx.measureText(lbl).width / 2, height - border * 0.72);
+  }
+
+  if (showSafeGuides) {
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+    ctx.lineWidth = 1;
+    // Rule of thirds
+    ctx.beginPath();
+    ctx.moveTo(width / 3, 0);
+    ctx.lineTo(width / 3, height);
+    ctx.moveTo((width * 2) / 3, 0);
+    ctx.lineTo((width * 2) / 3, height);
+    ctx.moveTo(0, height / 3);
+    ctx.lineTo(width, height / 3);
+    ctx.moveTo(0, (height * 2) / 3);
+    ctx.lineTo(width, (height * 2) / 3);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+    ctx.strokeRect(width * 0.07, height * 0.08, width * 0.86, height * 0.78);
+    ctx.restore();
+  }
+}
+
 export function drawChuskifySceneFrame(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
   scene: SceneItem,
   project: ReelProject,
-  sceneProgress: number, // 0..1 within current scene
-  globalProgress: number, // 0..1 across entire reel
+  sceneProgress: number,
+  globalProgress: number,
   imageCache?: Map<string, HTMLImageElement>,
   showSubtitles = true,
-  customSubtitleText?: string
+  customSubtitleText?: string,
+  options?: {
+    frameStyleOverride?: VideoFrameStyle;
+    showSafeGuides?: boolean;
+    showSelectionBox?: boolean;
+  }
 ) {
   const pal = BG_PALETTES[scene.backgroundPreset] ?? BG_PALETTES['teal-purple-grid'];
   const clamped = Math.max(0, Math.min(1, sceneProgress));
+  const fx: SceneEffects = {
+    brightness: scene.effects?.brightness ?? 100,
+    contrast: scene.effects?.contrast ?? 100,
+    saturation: scene.effects?.saturation ?? 100,
+    blur: scene.effects?.blur ?? 0,
+    vignette: scene.effects?.vignette ?? 0,
+    grain: scene.effects?.grain ?? 0,
+    sepia: scene.effects?.sepia ?? 0,
+  };
+  const kf = interpolateKeyframes(scene, clamped);
+  const frameStyle = options?.frameStyleOverride ?? scene.frameStyle ?? 'clean';
 
   ctx.save();
+  ctx.filter = `brightness(${fx.brightness}%) contrast(${fx.contrast}%) saturate(${fx.saturation}%) blur(${fx.blur}px) sepia(${fx.sepia}%)`;
 
-  // 1. Background gradient
-  const grad = ctx.createLinearGradient(0, 0, width, height);
-  grad.addColorStop(0, pal.top);
-  grad.addColorStop(1, pal.bottom);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, width, height);
+  // 1. Scene background (distinct per scene, never identical flat frame!)
+  if (scene.backgroundPreset === 'custom' && scene.customBgColor) {
+    ctx.fillStyle = scene.customBgColor;
+    ctx.fillRect(0, 0, width, height);
+  } else {
+    const grad = ctx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, pal.top);
+    grad.addColorStop(1, pal.bottom);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+  }
 
-  // 2. Animated blueprint grid
-  const gridSize = Math.max(22, Math.round(width / 16));
-  const offset = (clamped * gridSize * 0.6) % gridSize;
+  // Animated blueprint grid
+  const gridSize = Math.max(22, Math.round(width / 15));
+  const offset = (clamped * gridSize * 0.85) % gridSize;
   ctx.strokeStyle = pal.grid;
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -136,90 +250,121 @@ export function drawChuskifySceneFrame(
   }
   ctx.stroke();
 
-  // Subtle corner framing glow
+  // Ambient accent spotlight matching scene palette color
   const glow = ctx.createRadialGradient(
-    width * 0.5,
-    height * 0.42,
+    width * (scene.order % 2 === 0 ? 0.72 : 0.28),
+    height * 0.36,
     width * 0.05,
     width * 0.5,
-    height * 0.42,
-    Math.max(width, height) * 0.65
+    height * 0.44,
+    Math.max(width, height) * 0.72
   );
-  glow.addColorStop(0, 'rgba(212, 175, 55, 0.14)');
-  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  glow.addColorStop(0, `${pal.accent}28`);
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
 
-  // 3. Top progress indicator bar
-  const pad = Math.round(width * 0.06);
-  const barY = Math.round(height * 0.04);
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  // Top progress bar & metadata
+  const pad = Math.round(width * 0.058);
+  const barY = Math.round(height * (frameStyle === 'cinema' ? 0.11 : 0.04));
+  ctx.fillStyle = 'rgba(255,255,255,0.14)';
   ctx.fillRect(pad, barY, width - pad * 2, 4);
-  ctx.fillStyle = '#D4AF37';
+  ctx.fillStyle = pal.accent;
   ctx.fillRect(pad, barY, (width - pad * 2) * Math.max(0.02, Math.min(1, globalProgress)), 4);
 
-  // Scene label & ratio header
-  ctx.fillStyle = 'rgba(242, 217, 138, 0.9)';
-  ctx.font = `600 ${Math.round(width * 0.026)}px "JetBrains Mono", monospace`;
-  ctx.fillText(`SCENE ${String(scene.order).padStart(2, '0')} / ${String(project.scenes.length).padStart(2, '0')}`, pad, barY + Math.round(height * 0.036));
+  ctx.fillStyle = '#F2D98A';
+  ctx.font = `600 ${Math.max(10, Math.round(width * 0.025))}px "JetBrains Mono", monospace`;
+  ctx.fillText(
+    `S${String(scene.order).padStart(2, '0')}/${String(project.scenes.length).padStart(2, '0')} · ${(scene.infographicWidget || 'scene').toUpperCase()}`,
+    pad,
+    barY + Math.round(height * 0.036)
+  );
 
-  // Brand tag top-right
-  const brandLabel = 'CHUSKIFY STUDIO';
-  const brandWidth = ctx.measureText(brandLabel).width;
-  ctx.fillStyle = 'rgba(255,255,255,0.6)';
-  ctx.fillText(brandLabel, width - pad - brandWidth, barY + Math.round(height * 0.036));
-
-  // 4. Kinetic heading
+  // Kinetic heading
   const headingText = (scene.captionOverlay || scene.title).toUpperCase();
-  const headingY = Math.round(height * 0.13);
-  const slideOffset = Math.max(0, 1 - Math.min(1, clamped * 4)) * 18;
+  const headingY = Math.round(height * (width > height ? 0.22 : 0.13));
+  const slideOffset = Math.max(0, 1 - Math.min(1, clamped * 4.5)) * 18;
+  const headingSize = Math.round(width * (width > height ? 0.042 : 0.062) * (scene.textSize ?? 1));
   ctx.save();
   ctx.translate(0, -slideOffset);
-  ctx.globalAlpha = Math.min(1, clamped * 5 + 0.3);
-  ctx.fillStyle = '#FFFFFF';
-  const headingSize = Math.round(width * (width > height ? 0.044 : 0.066));
+  ctx.globalAlpha = Math.min(1, clamped * 5 + 0.35);
+  ctx.fillStyle = scene.textColor || '#FFFFFF';
   ctx.font = `800 ${headingSize}px "Plus Jakarta Sans", sans-serif`;
+  ctx.textAlign = scene.textAlign || 'left';
+  const anchorX =
+    scene.textAlign === 'center' ? width / 2 : scene.textAlign === 'right' ? width - pad : pad;
   const headingLines = wrapText(ctx, headingText, width - pad * 2).slice(0, 2);
   headingLines.forEach((line, i) => {
-    ctx.fillText(line, pad, headingY + i * (headingSize * 1.12));
+    ctx.fillText(line, anchorX, headingY + i * (headingSize * 1.12));
   });
   ctx.restore();
 
-  // 5. Center artwork frame (with transition motion)
-  const artTop = Math.round(height * (width > height ? 0.25 : 0.24));
-  const artHeight = Math.round(height * (width > height ? 0.44 : 0.44));
+  // Center stage artwork area
+  const artTop = Math.round(height * (width > height ? 0.28 : 0.22));
+  const artHeight = Math.round(height * (width > height ? 0.44 : 0.47));
   const artWidth = width - pad * 2;
+  const radius = 14;
 
   ctx.save();
-  // Round clip
-  const radius = 14;
   ctx.beginPath();
   ctx.roundRect(pad, artTop, artWidth, artHeight, radius);
   ctx.clip();
 
-  // Apply transition transform
+  // Scene transition transform
   const cx = pad + artWidth / 2;
   const cy = artTop + artHeight / 2;
-  let zoom = 1.0 + clamped * 0.06;
-  let tx = 0;
-  if (scene.transition === 'zoom') zoom = 1.0 + Math.sin(clamped * Math.PI * 0.5) * 0.08;
-  if (scene.transition === 'slide') tx = Math.max(0, 1 - clamped * 5) * 40;
-  ctx.translate(cx + tx, cy);
-  ctx.scale(zoom, zoom);
+  let transZoom = 1.0 + clamped * 0.05;
+  let transX = 0;
+  let transAlpha = 1;
+  if (scene.transition === 'zoom') transZoom = 1.0 + Math.sin(clamped * Math.PI * 0.5) * 0.08;
+  if (scene.transition === 'slide') transX = Math.max(0, 1 - clamped * 5) * 44;
+  if (scene.transition === 'fade') transAlpha = Math.min(1, clamped * 4 + 0.15);
+  if (scene.transition === 'glitch' && clamped < 0.12) transX = Math.sin(clamped * 220) * 14;
+
+  ctx.globalAlpha = transAlpha;
+  ctx.translate(cx + transX, cy);
+  ctx.scale(transZoom, transZoom);
   ctx.translate(-cx, -cy);
 
-  const useInfographicMode =
-    project.style === 'Chuskify Hybrid Infographic' ||
-    Boolean(scene.infographicWidget) ||
-    Boolean(scene.infographicItems && scene.infographicItems.length > 0);
+  const customImgUrl = scene.customImageUrl || '';
+  const customImg = customImgUrl ? imageCache?.get(customImgUrl) : undefined;
+  const charImg = scene.previewImageUrl ? imageCache?.get(scene.previewImageUrl) : undefined;
 
-  const img = scene.previewImageUrl && imageCache?.get(scene.previewImageUrl);
-  if (useInfographicMode) {
+  const useInfographicMode =
+    !customImg &&
+    (project.style === 'Chuskify Hybrid Infographic' ||
+      Boolean(scene.infographicWidget) ||
+      Boolean(scene.infographicItems && scene.infographicItems.length > 0));
+
+  if (customImg && customImg.complete && customImg.naturalWidth > 0) {
+    // Full-bleed uploaded/AI-generated scene media with Ken Burns motion
+    const ir = customImg.naturalWidth / customImg.naturalHeight;
+    const br = artWidth / artHeight;
+    let dw = artWidth;
+    let dh = artHeight;
+    let dx = pad;
+    let dy = artTop;
+    if (ir > br) {
+      dh = artHeight;
+      dw = dh * ir;
+      dx = pad - (dw - artWidth) / 2;
+    } else {
+      dw = artWidth;
+      dh = dw / ir;
+      dy = artTop - (dh - artHeight) / 2;
+    }
+    ctx.drawImage(customImg, dx, dy, dw, dh);
+    const scrim = ctx.createLinearGradient(0, artTop, 0, artTop + artHeight);
+    scrim.addColorStop(0, 'rgba(0,0,0,0.08)');
+    scrim.addColorStop(1, 'rgba(0,0,0,0.42)');
+    ctx.fillStyle = scrim;
+    ctx.fillRect(pad, artTop, artWidth, artHeight);
+  } else if (useInfographicMode) {
     const resolvedWidget = resolveSceneWidget(scene.infographicWidget, scene.title, scene.order);
     const items =
       scene.infographicItems && scene.infographicItems.length > 0
         ? scene.infographicItems
-        : [scene.title, scene.backgroundLabel, '2D Cartoon', 'Live Voice'];
+        : [scene.title, scene.backgroundLabel, 'Chuskify 2D', 'Live Voice'];
 
     drawAnimatedCartoonStage({
       ctx,
@@ -233,133 +378,169 @@ export function drawChuskifySceneFrame(
       items,
       clamped,
       sceneOrder: scene.order,
-      mascotEnabled: scene.mascotEnabled !== false,
+      mascotEnabled: scene.mascotEnabled !== false && !scene.useRealMascotPhoto,
     });
-  } else if (img && img.complete && img.naturalWidth > 0) {
-    const imgRatio = img.naturalWidth / img.naturalHeight;
-    const boxRatio = artWidth / artHeight;
+  } else if (charImg && charImg.complete && charImg.naturalWidth > 0 && !scene.useRealMascotPhoto) {
+    const ir = charImg.naturalWidth / charImg.naturalHeight;
+    const br = artWidth / artHeight;
     let dw = artWidth;
     let dh = artHeight;
     let dx = pad;
     let dy = artTop;
-    if (imgRatio > boxRatio) {
+    if (ir > br) {
       dh = artHeight;
-      dw = dh * imgRatio;
+      dw = dh * ir;
       dx = pad - (dw - artWidth) / 2;
     } else {
       dw = artWidth;
-      dh = dw / imgRatio;
+      dh = dw / ir;
       dy = artTop - (dh - artHeight) / 2;
     }
-    ctx.drawImage(img, dx, dy, dw, dh);
-    // Measured scrim
-    const scrim = ctx.createLinearGradient(0, artTop, 0, artTop + artHeight);
-    scrim.addColorStop(0, 'rgba(5,5,5,0.12)');
-    scrim.addColorStop(1, 'rgba(5,5,5,0.55)');
-    ctx.fillStyle = scrim;
-    ctx.fillRect(pad, artTop, artWidth, artHeight);
-  } else {
-    // Stylized Chuskify Vector Character Stand-in
-    ctx.fillStyle = 'rgba(5, 5, 5, 0.32)';
-    ctx.fillRect(pad, artTop, artWidth, artHeight);
-    const pulse = Math.sin(clamped * Math.PI * 4) * 5;
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy - 10 + pulse * 0.4, Math.min(artWidth, artHeight) * 0.24, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Stylized silhouette head + shoulders
-    ctx.fillStyle = '#D4AF37';
-    ctx.beginPath();
-    ctx.arc(cx, cy - 18 + pulse * 0.4, Math.min(artWidth, artHeight) * 0.11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.roundRect(cx - artWidth * 0.14, cy + 12 + pulse * 0.4, artWidth * 0.28, artHeight * 0.22, 24);
-    ctx.fill();
-
-    ctx.fillStyle = '#F2D98A';
-    ctx.font = `600 ${Math.round(width * 0.032)}px "Plus Jakarta Sans", sans-serif`;
-    const charLabel = scene.characterName || 'Studio Character';
-    const cw = ctx.measureText(charLabel).width;
-    ctx.fillText(charLabel, cx - cw / 2, artTop + artHeight - 18);
+    ctx.drawImage(charImg, dx, dy, dw, dh);
   }
 
-  // Optional Chuskify ending emblem
-  if (scene.hasCustomLogo && clamped > 0.35) {
+  // Optional Real Uploaded Mascot Photo / Transformable Manual Character Overlay!
+  if (scene.mascotEnabled !== false && (scene.useRealMascotPhoto || customImg) && charImg && charImg.complete && charImg.naturalWidth > 0) {
+    const mScale = kf.scale;
+    const baseH = artHeight * 0.62 * mScale;
+    const baseW = (charImg.naturalWidth / charImg.naturalHeight) * baseH;
+    const sideX =
+      scene.mascotSide === 'left'
+        ? pad + artWidth * 0.24
+        : scene.mascotSide === 'center'
+        ? pad + artWidth * 0.5
+        : pad + artWidth * 0.76;
+    const drawX = sideX + kf.offsetX;
+    const drawY = artTop + artHeight * 0.58 + kf.offsetY + Math.sin(clamped * Math.PI * 6) * 4;
+
     ctx.save();
-    ctx.globalAlpha = Math.min(1, (clamped - 0.35) * 3);
+    ctx.globalAlpha = Math.max(0.05, Math.min(1, kf.opacity));
+    ctx.translate(drawX, drawY);
+    ctx.rotate((kf.rotation * Math.PI) / 180);
+    if (scene.mascotFlipX) ctx.scale(-1, 1);
+
+    // Soft circular gold frame behind uploaded mascot photo for crisp blending
+    const cardR = Math.max(12, Math.min(baseW, baseH) * 0.14);
+    ctx.beginPath();
+    ctx.roundRect(-baseW / 2, -baseH / 2, baseW, baseH, cardR);
+    ctx.save();
+    ctx.clip();
+    ctx.drawImage(charImg, -baseW / 2, -baseH / 2, baseW, baseH);
+    ctx.restore();
+    ctx.strokeStyle = pal.accent;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    if (options?.showSelectionBox) {
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-baseW / 2 - 4, -baseH / 2 - 4, baseW + 8, baseH + 8);
+    }
+    ctx.restore();
+  }
+
+  // Optional Chuskify watermark / ending badge
+  if (scene.hasCustomLogo && clamped > 0.2) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, (clamped - 0.2) * 3);
     const badgeW = Math.round(width * 0.34);
     const badgeH = Math.round(height * 0.048);
     ctx.fillStyle = 'rgba(5, 5, 5, 0.85)';
-    ctx.strokeStyle = '#D4AF37';
+    ctx.strokeStyle = pal.accent;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.roundRect(pad + artWidth - badgeW - 12, artTop + 12, badgeW, badgeH, 8);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#F2D98A';
-    ctx.font = `700 ${Math.round(width * 0.024)}px "Plus Jakarta Sans", sans-serif`;
-    ctx.fillText('CHUSKIFY AI', pad + artWidth - badgeW, artTop + 12 + badgeH * 0.64);
+    ctx.font = `700 ${Math.max(9, Math.round(width * 0.023))}px "Plus Jakarta Sans", sans-serif`;
+    ctx.fillText('CHUSKIFY STUDIO', pad + artWidth - badgeW, artTop + 12 + badgeH * 0.64);
     ctx.restore();
   }
 
   ctx.restore();
 
-  // Thin gold hairline border around frame
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+  // Stage border
+  ctx.strokeStyle = `${pal.accent}55`;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.roundRect(pad, artTop, artWidth, artHeight, radius);
   ctx.stroke();
 
-  // 6. Terminal-style dialogue caption box with typewriter animation
+  // Vignette & Film Grain effects
+  if (fx.vignette > 0) {
+    const vig = ctx.createRadialGradient(
+      width / 2,
+      height / 2,
+      Math.min(width, height) * 0.28,
+      width / 2,
+      height / 2,
+      Math.max(width, height) * 0.72
+    );
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, `rgba(0,0,0,${Math.min(0.85, fx.vignette / 100)})`);
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, width, height);
+  }
+  if (fx.grain > 0) {
+    const count = Math.round(fx.grain * 24);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    for (let i = 0; i < count; i++) {
+      const gx = (Math.sin(i * 12.9898 + clamped * 43758.5453) * 0.5 + 0.5) * width;
+      const gy = (Math.cos(i * 78.233 + clamped * 19341.21) * 0.5 + 0.5) * height;
+      ctx.fillRect(gx, gy, 1.5, 1.5);
+    }
+  }
+
+  // Subtitle box
   if (showSubtitles) {
-    const boxTop = artTop + artHeight + Math.round(height * 0.035);
-    const boxHeight = Math.round(height - boxTop - height * 0.055);
-    ctx.fillStyle = 'rgba(8, 10, 12, 0.90)';
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.42)';
+    const boxTop = artTop + artHeight + Math.round(height * 0.032);
+    const boxHeight = Math.max(66, Math.round(height - boxTop - height * (frameStyle === 'polaroid' ? 0.095 : 0.055)));
+    ctx.fillStyle = scene.textBg || 'rgba(8, 10, 14, 0.90)';
+    ctx.strokeStyle = `${pal.accent}70`;
     ctx.lineWidth = 1.25;
     ctx.beginPath();
-    ctx.roundRect(pad, boxTop, artWidth, Math.max(72, boxHeight), 12);
+    ctx.roundRect(pad, boxTop, artWidth, boxHeight, 12);
     ctx.fill();
     ctx.stroke();
 
-    // Terminal header dots + speaker name
-    const dotY = boxTop + 16;
-    ctx.fillStyle = '#D4AF37';
+    const dotY = boxTop + 15;
+    ctx.fillStyle = pal.accent;
     ctx.beginPath();
     ctx.arc(pad + 14, dotY, 3.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(242,217,138,0.85)';
-    ctx.font = `600 ${Math.max(10, Math.round(width * 0.024))}px "JetBrains Mono", monospace`;
-    ctx.fillText(`> ${scene.characterName.toUpperCase()}`, pad + 26, dotY + 4);
+    ctx.fillStyle = '#F2D98A';
+    ctx.font = `600 ${Math.max(10, Math.round(width * 0.023))}px "JetBrains Mono", monospace`;
+    ctx.fillText(`> ${(scene.characterName || 'HOST').toUpperCase()}`, pad + 26, dotY + 3.5);
 
-    // Typewriter text slice
     const fullText = customSubtitleText || scene.dialogue || scene.voiceover || scene.title;
-    const revealedChars = Math.max(
-      4,
-      Math.floor(fullText.length * Math.min(1, clamped * 1.45 + 0.1))
-    );
+    const revealedChars = Math.max(4, Math.floor(fullText.length * Math.min(1, clamped * 1.45 + 0.15)));
     const shownText = fullText.slice(0, revealedChars);
-    const fontSize = Math.max(12, Math.round(width * (width > height ? 0.026 : 0.036)));
+    const fontSize = Math.max(11, Math.round(width * (width > height ? 0.024 : 0.033) * (scene.textSize ?? 1)));
     ctx.font = `500 ${fontSize}px "JetBrains Mono", monospace`;
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = scene.textColor || '#FFFFFF';
     const textLines = wrapText(ctx, shownText, artWidth - 28).slice(0, 4);
     textLines.forEach((line, idx) => {
       const suffix = idx === textLines.length - 1 && Math.floor(clamped * 10) % 2 === 0 ? '▍' : '';
-      ctx.fillText(line + suffix, pad + 14, boxTop + 44 + idx * (fontSize * 1.38));
+      ctx.fillText(line + suffix, pad + 14, boxTop + 38 + idx * (fontSize * 1.35));
     });
   }
 
+  ctx.filter = 'none';
+  drawFrameOverlay(ctx, width, height, frameStyle, Boolean(options?.showSafeGuides));
   ctx.restore();
 }
 
 export function preloadSceneImages(scenes: SceneItem[]): Promise<Map<string, HTMLImageElement>> {
   const cache = new Map<string, HTMLImageElement>();
-  const urls = Array.from(new Set(scenes.map((s) => s.previewImageUrl).filter(Boolean))) as string[];
+  const urlSet = new Set<string>();
+  for (const s of scenes) {
+    if (s.previewImageUrl) urlSet.add(s.previewImageUrl);
+    if (s.customImageUrl) urlSet.add(s.customImageUrl);
+  }
   return Promise.all(
-    urls.map(
+    Array.from(urlSet).map(
       (url) =>
         new Promise<void>((resolve) => {
           const img = new Image();
@@ -383,7 +564,6 @@ export function buildSrtContent(project: ReelProject): string {
     const ms = Math.round((secs - Math.floor(secs)) * 1000);
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
   };
-
   let cursor = 0;
   return project.scenes
     .map((scene, idx) => {
@@ -458,15 +638,18 @@ export async function recordReelToVideoBlob(
     throw new Error('This browser does not support MediaRecorder video export.');
   }
 
-  const stream = canvas.captureStream(24);
-  const recorder = new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: 2_500_000 });
+  const stream = canvas.captureStream(25);
+  const recorder = new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: 3_000_000 });
   const chunks: BlobPart[] = [];
   recorder.ondataavailable = (ev) => {
     if (ev.data.size > 0) chunks.push(ev.data);
   };
 
-  const sceneDurs = project.scenes.map((s) => Math.max(1.2, ((s.trimEnd || s.duration) - (s.trimStart || 0)) * 0.35));
-  // Fast crisp export pacing (~0.35x real duration for snappy browser capture while preserving sequence)
+  // Use accurate scene durations (capped at 120s for browser recorder memory safety)
+  const rawDurs = project.scenes.map((s) => Math.max(1.5, (s.trimEnd || s.duration) - (s.trimStart || 0)));
+  const rawTotal = rawDurs.reduce((a, b) => a + b, 0);
+  const paceScale = rawTotal > 120 ? 120 / rawTotal : 1;
+  const sceneDurs = rawDurs.map((d) => Math.max(1.5, d * paceScale));
   const totalMs = Math.max(2500, sceneDurs.reduce((a, b) => a + b, 0) * 1000);
 
   return new Promise((resolve, reject) => {
@@ -482,7 +665,7 @@ export async function recordReelToVideoBlob(
     const step = () => {
       const elapsed = performance.now() - startTime;
       const globalProgress = Math.min(1, elapsed / totalMs);
-      const targetSec = (elapsed / 1000);
+      const targetSec = elapsed / 1000;
       let acc = 0;
       let activeScene = project.scenes[0];
       let sceneProgress = 0;
@@ -495,16 +678,24 @@ export async function recordReelToVideoBlob(
         }
         acc += d;
       }
-
       if (activeScene) {
-        drawChuskifySceneFrame(ctx, dims.width, dims.height, activeScene, project, sceneProgress, globalProgress, imageCache, true);
+        drawChuskifySceneFrame(
+          ctx,
+          dims.width,
+          dims.height,
+          activeScene,
+          project,
+          sceneProgress,
+          globalProgress,
+          imageCache,
+          true
+        );
       }
       onProgress?.(Math.round(globalProgress * 100));
-
       if (elapsed < totalMs) {
         requestAnimationFrame(step);
       } else {
-        setTimeout(() => recorder.stop(), 150);
+        setTimeout(() => recorder.stop(), 160);
       }
     };
     requestAnimationFrame(step);
@@ -523,23 +714,23 @@ export function renderCoverPngBlob(project: ReelProject): Promise<Blob> {
     const firstScene = project.scenes[0];
     const finish = (img?: HTMLImageElement) => {
       const grad = ctx.createLinearGradient(0, 0, dims.width, dims.height);
-      grad.addColorStop(0, '#06252B');
+      grad.addColorStop(0, '#062830');
       grad.addColorStop(1, '#1A0E2E');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, dims.width, dims.height);
 
       if (img && img.complete && img.naturalWidth > 0) {
-        const imgRatio = img.naturalWidth / img.naturalHeight;
-        const cRatio = dims.width / dims.height;
+        const ir = img.naturalWidth / img.naturalHeight;
+        const cr = dims.width / dims.height;
         let dw = dims.width;
         let dh = dims.height;
         let dx = 0;
         let dy = 0;
-        if (imgRatio > cRatio) {
-          dw = dh * imgRatio;
+        if (ir > cr) {
+          dw = dh * ir;
           dx = -(dw - dims.width) / 2;
         } else {
-          dh = dw / imgRatio;
+          dh = dw / ir;
           dy = -(dh - dims.height) / 2;
         }
         ctx.drawImage(img, dx, dy, dw, dh);
@@ -558,11 +749,11 @@ export function renderCoverPngBlob(project: ReelProject): Promise<Blob> {
       ctx.fillText('CHUSKIFY AI STUDIO', pad, pad + 18);
 
       const title = (project.coverAndCaption.coverTitle || project.name).toUpperCase();
-      const titleSize = Math.round(dims.width * 0.095);
+      const titleSize = Math.round(dims.width * 0.092);
       ctx.font = `800 ${titleSize}px "Plus Jakarta Sans", sans-serif`;
       ctx.fillStyle = '#FFFFFF';
       const lines = wrapText(ctx, title, dims.width - pad * 2).slice(0, 3);
-      const baseY = dims.height - pad - (lines.length * titleSize * 1.1) - 54;
+      const baseY = dims.height - pad - lines.length * titleSize * 1.1 - 54;
       lines.forEach((l, i) => ctx.fillText(l, pad, baseY + i * titleSize * 1.08));
 
       ctx.fillStyle = '#D4AF37';
@@ -575,7 +766,7 @@ export function renderCoverPngBlob(project: ReelProject): Promise<Blob> {
       }, 'image/png');
     };
 
-    const url = project.coverAndCaption.coverImageUrl || firstScene?.previewImageUrl;
+    const url = project.coverAndCaption.coverImageUrl || firstScene?.customImageUrl || firstScene?.previewImageUrl;
     if (url) {
       const img = new Image();
       img.crossOrigin = 'anonymous';

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { AiChatPanel } from './components/AiChatPanel';
 import { CommandPalette } from './components/CommandPalette';
+import { BG_CYCLE, SFX_LIBRARY, WIDGET_CYCLE } from './data/editorPresets';
 import { HYBRID_TEMPLATES, type HybridTemplate } from './data/productionTemplates';
 import { CharacterLibraryPage } from './pages/CharacterLibraryPage';
 import { ConnectionsPage } from './pages/ConnectionsPage';
@@ -475,12 +476,19 @@ export default function App() {
         const char = db.characters.find(
           (c) => c.id === s.characterId || c.name === s.characterName
         );
+        const sfxEntry = SFX_LIBRARY[idx % SFX_LIBRARY.length];
+        const transitions: SceneItem['transition'][] = ['zoom', 'slide', 'fade', 'glitch', 'cut'];
         return {
           ...s,
           id: `sc-${Date.now()}-${idx}`,
           approvalStatus: 'approved',
           isPreviewGenerated: true,
+          backgroundPreset: s.backgroundPreset || BG_CYCLE[idx % BG_CYCLE.length],
+          infographicWidget: s.infographicWidget || WIDGET_CYCLE[idx % WIDGET_CYCLE.length],
           mascotEnabled: values.style === 'Chuskify Hybrid Infographic' ? true : s.mascotEnabled,
+          mascotSide: s.mascotSide || (idx % 2 === 0 ? 'left' : 'right'),
+          sfxId: s.sfxId || sfxEntry?.id || 'pop',
+          transition: s.transition || transitions[idx % transitions.length],
           previewImageUrl: char?.referenceImageUrl || created.thumbnailUrl,
         };
       });
@@ -659,6 +667,150 @@ export default function App() {
     }
   };
 
+  const handleGenerateChatImage = async (
+    prompt: string,
+    aspectRatio: string,
+    refPaths: string[]
+  ) => {
+    if (!activeProject) {
+      notify('Pehle koi project select ya create karo.', 'error');
+      return;
+    }
+    const cleanPrompt = prompt.trim();
+    if (!cleanPrompt) return;
+
+    mutateActiveProject(
+      (p) => ({
+        ...p,
+        chatHistory: [
+          ...p.chatHistory,
+          {
+            id: `msg-img-u-${Date.now()}`,
+            role: 'user',
+            text: `Generate Image (${aspectRatio}): ${cleanPrompt}${
+              refPaths.length ? ` • Refs: ${refPaths.length}` : ''
+            }`,
+            timestamp: new Date().toISOString(),
+            selectedSceneId,
+          },
+        ],
+      }),
+      false
+    );
+
+    try {
+      const res = await studioApi.generateBrandImage({
+        prompt: cleanPrompt,
+        aspectRatio,
+        referenceAssetPaths: refPaths,
+      });
+      mutateActiveProject(
+        (p) => ({
+          ...p,
+          chatHistory: [
+            ...p.chatHistory,
+            {
+              id: `msg-img-a-${Date.now()}`,
+              role: 'assistant',
+              text: `Generated with ${res.model}${
+                res.referencesUsed.length
+                  ? ` using ${res.referencesUsed.length} Chuskify reference asset(s)`
+                  : ''
+              }. Click "Use on Scene" or "New Scene" below.`,
+              timestamp: new Date().toISOString(),
+              generatedImageUrl: res.imageUrl,
+              generatedImagePrompt: res.prompt,
+            },
+          ],
+        }),
+        false
+      );
+      notify('AI image generated! Click "Use on Scene" or download PNG.');
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : 'Image generation failed.';
+      const needsKeyHint = /403|429|quota|billing|key|permission/i.test(raw)
+        ? ' Tip: gemini-3.1-flash-lite-image requires a billing-enabled GEMINI_API_KEY in Settings > Secrets.'
+        : '';
+      const errText = `${raw}${needsKeyHint}`;
+      mutateActiveProject(
+        (p) => ({
+          ...p,
+          chatHistory: [
+            ...p.chatHistory,
+            {
+              id: `msg-img-e-${Date.now()}`,
+              role: 'assistant',
+              text: errText,
+              timestamp: new Date().toISOString(),
+              isError: true,
+            },
+          ],
+        }),
+        false
+      );
+      notify(errText, 'error');
+    }
+  };
+
+  const handleApplyImageToScene = (
+    imageUrl: string,
+    prompt: string,
+    mode: 'replace' | 'new'
+  ) => {
+    if (!activeProject || !db) return;
+    if (mode === 'replace' && activeProject.scenes.length > 0) {
+      const targetId = selectedSceneId || activeProject.scenes[0]?.id;
+      mutateActiveProject((p) => ({
+        ...p,
+        scenes: p.scenes.map((sc) =>
+          sc.id === targetId
+            ? { ...sc, customImageUrl: imageUrl, previewImageUrl: imageUrl, visualPrompt: prompt || sc.visualPrompt }
+            : sc
+        ),
+      }));
+      notify('Applied generated image to selected scene!');
+      navigate('editor');
+      return;
+    }
+
+    const newSc: SceneItem = {
+      id: `sc-img-${Date.now()}`,
+      order: activeProject.scenes.length + 1,
+      title: (prompt || 'AI Generated Scene').slice(0, 36),
+      duration: 6,
+      dialogue: prompt || 'Chuskify AI visual scene',
+      voiceover: prompt || 'Chuskify AI visual scene',
+      characterId: db.characters[0]?.id || null,
+      characterName: db.characters[0]?.name || 'Chuskify Boy',
+      backgroundPreset: BG_CYCLE[activeProject.scenes.length % BG_CYCLE.length],
+      backgroundLabel: 'AI Generated Artwork',
+      cameraMovement: 'Slow zoom in',
+      animationInstructions: 'Display generated Chuskify artwork with subtle zoom',
+      soundEffects: 'Whoosh chime',
+      sfxId: 'whoosh',
+      visualPrompt: prompt,
+      previewImageUrl: imageUrl,
+      customImageUrl: imageUrl,
+      transition: 'zoom',
+      captionOverlay: (prompt || 'CHUSKIFY AI').toUpperCase().slice(0, 30),
+      approvalStatus: 'approved',
+      trimStart: 0,
+      trimEnd: 6,
+      isPreviewGenerated: true,
+      mascotEnabled: false,
+      mascotSide: activeProject.scenes.length % 2 === 0 ? 'left' : 'right',
+    };
+    mutateActiveProject((p) => ({
+      ...p,
+      scenes: [...p.scenes, newSc],
+      duration: p.scenes.reduce((sum, s) => sum + s.duration, 0) + newSc.duration,
+      status: 'approved',
+    }));
+    setSelectedSceneId(newSc.id);
+    notify('Added new scene with generated AI image!');
+    navigate('editor');
+  };
+
   const handleApplyProposedChange = (messageId: string, change: ProposedChange) => {
     if (!activeProject || !db) return;
     mutateActiveProject((proj) => {
@@ -788,43 +940,23 @@ export default function App() {
       } else if (change.target === 'build_storyboard') {
         const rawScenes = Array.isArray(p.scenes) ? p.scenes : [];
         if (rawScenes.length > 0) {
-          const bgCycle: BackgroundPreset[] = [
-            'security-green-grid',
-            'auth-purple-grid',
-            'teal-purple-grid',
-            'chai-stall',
-            'alert-red-grid',
-            'neon-terminal',
-            'obsidian-gold',
-            'mumbai-night',
-          ];
-          const widgetCycle: InfographicWidget[] = [
-            'security',
-            'auth',
-            'backend',
-            'chai-prep',
-            'orders',
-            'website',
-            'uiux',
-            'voting',
-            'reveal',
-          ];
           const hydrated: SceneItem[] = rawScenes.map((raw, idx) => {
             const item = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
             const dur = Math.max(4, Math.min(30, Number(item.duration) || 6));
-            const charName = String(item.characterName || db.characters[0]?.name || 'Chuskify Mascot');
+            const charName = String(item.characterName || db.characters[0]?.name || 'Chuskify Boy');
             const charObj = db.characters.find((c) =>
               c.name.toLowerCase().includes(charName.toLowerCase().split(' ')[0] || '')
             );
             const rawBg = typeof item.backgroundPreset === 'string' ? item.backgroundPreset : '';
-            const bgPreset = (rawBg || bgCycle[idx % bgCycle.length]) as BackgroundPreset;
+            const bgPreset = (rawBg || BG_CYCLE[idx % BG_CYCLE.length]) as BackgroundPreset;
             const rawWidget = typeof item.infographicWidget === 'string' ? item.infographicWidget : '';
-            const widget = (rawWidget || widgetCycle[idx % widgetCycle.length]) as InfographicWidget;
+            const widget = (rawWidget || WIDGET_CYCLE[idx % WIDGET_CYCLE.length]) as InfographicWidget;
             const itemsList = Array.isArray(item.infographicItems)
               ? item.infographicItems.map((x) => String(x)).filter(Boolean).slice(0, 6)
               : undefined;
             const title = String(item.title || `Scene ${idx + 1}`);
             const voiceover = String(item.voiceover || item.dialogue || title);
+            const sfxEntry = SFX_LIBRARY[idx % SFX_LIBRARY.length];
             return {
               id: `sc-${Date.now()}-${idx}`,
               order: idx + 1,
@@ -840,7 +972,8 @@ export default function App() {
               animationInstructions: String(
                 item.animationInstructions || `Unique ${widget} 2D cartoon animation with mascot`
               ),
-              soundEffects: String(item.soundEffects || 'Pop swoosh chime'),
+              soundEffects: String(item.soundEffects || sfxEntry?.label || 'Pop swoosh chime'),
+              sfxId: sfxEntry?.id || 'pop',
               visualPrompt: String(item.visualPrompt || `${title} — ${widget} animated 2D scene`),
               previewImageUrl: charObj?.referenceImageUrl || next.thumbnailUrl,
               transition: (['fade', 'slide', 'zoom', 'glitch', 'cut'][idx % 5] || 'slide') as SceneItem['transition'],
@@ -852,6 +985,7 @@ export default function App() {
               infographicWidget: widget,
               infographicItems: itemsList,
               mascotEnabled: item.mascotEnabled !== false,
+              mascotSide: idx % 2 === 0 ? 'left' : 'right',
             };
           });
           next.scenes = hydrated;
@@ -863,7 +997,15 @@ export default function App() {
 
       return next;
     });
-    if (change.target === 'build_storyboard') {
+    if (change.target === 'generate_image') {
+      const p = change.payload || {};
+      const imgPrompt = String(p.prompt || change.summary || 'Chuskify brand poster with mascot');
+      const imgRatio = String(p.aspectRatio || activeProject.aspectRatio || '9:16');
+      const imgRefs = Array.isArray(p.referenceAssetPaths)
+        ? p.referenceAssetPaths.map((x) => String(x)).filter(Boolean).slice(0, 3)
+        : [];
+      void handleGenerateChatImage(imgPrompt, imgRatio, imgRefs);
+    } else if (change.target === 'build_storyboard') {
       const count = Array.isArray(change.payload?.scenes) ? change.payload.scenes.length : 0;
       notify(
         count > 0
@@ -1376,11 +1518,13 @@ export default function App() {
             {page === 'editor' && (
               <VideoEditorPage
                 project={activeProject}
+                characters={db.characters}
                 canUndo={undoStack.length > 0}
                 canRedo={redoStack.length > 0}
                 onUndo={handleUndo}
                 onRedo={handleRedo}
                 onUpdateProject={(patch) => mutateActiveProject((p) => ({ ...p, ...patch }))}
+                onOpenChat={() => setChatOpen(true)}
                 onExportCompleted={(fileName, format, duration) => {
                   if (!activeProject) return;
                   const asset = {
@@ -1608,6 +1752,8 @@ export default function App() {
                 canUndo={undoStack.length > 0}
                 canRedo={redoStack.length > 0}
                 onSend={handleChatSend}
+                onGenerateImage={handleGenerateChatImage}
+                onApplyImageToScene={handleApplyImageToScene}
                 onApplyChange={handleApplyProposedChange}
                 onCancelChange={handleCancelProposedChange}
                 onOpenEditor={() => navigate('editor')}

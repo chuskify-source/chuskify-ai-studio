@@ -13,7 +13,8 @@ import {
   generateWeeklyCalendarWithAI,
 } from './server/adapters/aiTextAdapter';
 import { adapterStatusProvider } from './server/adapters/otherAdapters';
-import { jsonFileStorageRepository } from './server/adapters/storageRepository';
+import { generateBrandImage } from './server/adapters/imageAdapter';
+import { studioStorageRepository } from './server/adapters/mongooseRepository';
 import { generateSpeechWav } from './server/adapters/ttsAdapter';
 import {
   clampVideoDuration,
@@ -75,7 +76,7 @@ function stopJobTimer(jobId: string) {
 }
 
 async function advanceRenderJob(jobId: string) {
-  const db = await jsonFileStorageRepository.load();
+  const db = await studioStorageRepository.load();
   const job = db.jobs.find((j) => j.id === jobId);
   if (!job || job.status !== 'running') {
     stopJobTimer(jobId);
@@ -113,7 +114,7 @@ async function advanceRenderJob(jobId: string) {
     stopJobTimer(jobId);
   }
 
-  await jsonFileStorageRepository.save(db);
+  await studioStorageRepository.save(db);
 }
 
 function scheduleJob(jobId: string) {
@@ -215,6 +216,41 @@ async function createServer() {
       const { status, message } = formatError(err);
       recordAudit({
         action: 'tts_failed',
+        category: 'ai',
+        status: 'error',
+        detail: message,
+        ip: getClientIp(req),
+      });
+      res.status(status).json({ error: message });
+    }
+  });
+
+  app.post('/api/ai/image', aiRateLimiter, async (req, res) => {
+    try {
+      const prompt = sanitizeShortText(req.body?.prompt, 1200);
+      if (!prompt) {
+        res.status(400).json({ error: 'Image prompt is required.' });
+        return;
+      }
+      const result = await generateBrandImage({
+        prompt,
+        aspectRatio: sanitizeShortText(req.body?.aspectRatio, 10) || '9:16',
+        referenceAssetPaths: Array.isArray(req.body?.referenceAssetPaths)
+          ? req.body.referenceAssetPaths.filter((x: unknown): x is string => typeof x === 'string')
+          : [],
+      });
+      recordAudit({
+        action: 'image_generated',
+        category: 'ai',
+        status: 'ok',
+        detail: `Generated ${result.model} image (${req.body?.aspectRatio || '9:16'}) with ${result.referencesUsed.length} brand ref(s).`,
+        ip: getClientIp(req),
+      });
+      res.json(result);
+    } catch (err) {
+      const { status, message } = formatError(err);
+      recordAudit({
+        action: 'image_failed',
         category: 'ai',
         status: 'error',
         detail: message,
@@ -395,7 +431,7 @@ async function createServer() {
 
   app.get('/api/state', async (_req, res) => {
     try {
-      const db = await jsonFileStorageRepository.load();
+      const db = await studioStorageRepository.load();
       res.json({
         db,
         adapters: adapterStatusProvider.getStatuses(),
@@ -416,7 +452,7 @@ async function createServer() {
         res.status(400).json({ error: 'Invalid state payload.' });
         return;
       }
-      const existing = await jsonFileStorageRepository.load();
+      const existing = await studioStorageRepository.load();
       const updated: StudioDatabase = {
         projects: Array.isArray(body.projects) ? body.projects : existing.projects,
         ideas: Array.isArray(body.ideas) ? body.ideas : existing.ideas,
@@ -437,7 +473,7 @@ async function createServer() {
           body.socialAnalysis !== undefined ? body.socialAnalysis : existing.socialAnalysis,
         autoMode: body.autoMode ? { ...existing.autoMode, ...body.autoMode } : existing.autoMode,
       };
-      await jsonFileStorageRepository.save(updated);
+      await studioStorageRepository.save(updated);
       res.json({ ok: true, savedAt: new Date().toISOString() });
     } catch (err) {
       const { status, message } = formatError(err);
@@ -448,7 +484,7 @@ async function createServer() {
   app.post('/api/state/reset', authRateLimiter, async (req, res) => {
     try {
       for (const id of jobTimers.keys()) stopJobTimer(id);
-      const db = await jsonFileStorageRepository.reset();
+      const db = await studioStorageRepository.reset();
       recordAudit({
         action: 'state_reset',
         category: 'data',
@@ -475,7 +511,7 @@ async function createServer() {
 
   app.post('/api/ai/ideas', aiRateLimiter, async (req, res) => {
     try {
-      const db = await jsonFileStorageRepository.load();
+      const db = await studioStorageRepository.load();
       const count = Math.min(12, Math.max(1, Number(req.body?.count) || 6));
       const category = req.body?.category || 'daily';
       const ideas = await geminiTextAdapter.generateIdeas({
@@ -506,7 +542,7 @@ async function createServer() {
 
   app.post('/api/ai/script', aiRateLimiter, async (req, res) => {
     try {
-      const db = await jsonFileStorageRepository.load();
+      const db = await studioStorageRepository.load();
       const topic = sanitizeShortText(req.body?.topic, 4000);
       if (!topic) {
         res.status(400).json({ error: 'Video topic is required to generate a script.' });
@@ -542,7 +578,7 @@ async function createServer() {
 
   app.post('/api/ai/script/refine', aiRateLimiter, async (req, res) => {
     try {
-      const db = await jsonFileStorageRepository.load();
+      const db = await studioStorageRepository.load();
       const project = req.body?.project;
       const action = req.body?.action;
       if (!project || !action) {
@@ -564,7 +600,7 @@ async function createServer() {
 
   app.post('/api/ai/storyboard', aiRateLimiter, async (req, res) => {
     try {
-      const db = await jsonFileStorageRepository.load();
+      const db = await studioStorageRepository.load();
       const project = req.body?.project;
       if (!project) {
         res.status(400).json({ error: 'Project payload is required.' });
@@ -586,7 +622,7 @@ async function createServer() {
 
   app.post('/api/ai/chat', aiRateLimiter, async (req, res) => {
     try {
-      const db = await jsonFileStorageRepository.load();
+      const db = await studioStorageRepository.load();
       const instruction = typeof req.body?.instruction === 'string' ? req.body.instruction.trim() : '';
       const project = req.body?.project;
       if (!instruction || !project) {
@@ -639,7 +675,7 @@ async function createServer() {
 
   app.post('/api/ai/series/episode', aiRateLimiter, async (req, res) => {
     try {
-      const db = await jsonFileStorageRepository.load();
+      const db = await studioStorageRepository.load();
       const series = req.body?.series;
       const dayNumber = Math.max(1, Number(req.body?.dayNumber) || 1);
       const userProgressUpdate =
@@ -665,7 +701,7 @@ async function createServer() {
 
   app.post('/api/ai/social/calendar', aiRateLimiter, async (req, res) => {
     try {
-      const db = await jsonFileStorageRepository.load();
+      const db = await studioStorageRepository.load();
       const activeSeries = db.series[0];
       const calendar = await generateWeeklyCalendarWithAI({
         settings: db.settings,
@@ -683,7 +719,7 @@ async function createServer() {
 
   app.post('/api/ai/social/analyze', aiRateLimiter, async (req, res) => {
     try {
-      const db = await jsonFileStorageRepository.load();
+      const db = await studioStorageRepository.load();
       const metrics = Array.isArray(req.body?.metrics) ? req.body.metrics : db.socialMetrics;
       const report = await analyzeSocialPerformanceWithAI({
         metrics,
@@ -698,7 +734,7 @@ async function createServer() {
 
   app.get('/api/jobs', async (_req, res) => {
     try {
-      const db = await jsonFileStorageRepository.load();
+      const db = await studioStorageRepository.load();
       res.json({ jobs: db.jobs });
     } catch (err) {
       const { status, message } = formatError(err);
@@ -708,7 +744,7 @@ async function createServer() {
 
   app.post('/api/jobs/start', async (req, res) => {
     try {
-      const db = await jsonFileStorageRepository.load();
+      const db = await studioStorageRepository.load();
       const projectId = String(req.body?.projectId || '');
       const project = db.projects.find((p) => p.id === projectId);
       if (!project) {
@@ -756,7 +792,7 @@ async function createServer() {
       project.status = 'rendering';
       project.updatedAt = now;
       db.jobs = [job, ...db.jobs.slice(0, 14)];
-      await jsonFileStorageRepository.save(db);
+      await studioStorageRepository.save(db);
       scheduleJob(job.id);
 
       res.json({ job });
@@ -768,7 +804,7 @@ async function createServer() {
 
   app.post('/api/jobs/:jobId/action', async (req, res) => {
     try {
-      const db = await jsonFileStorageRepository.load();
+      const db = await studioStorageRepository.load();
       const job = db.jobs.find((j) => j.id === req.params.jobId);
       if (!job) {
         res.status(404).json({ error: 'Render job not found.' });
@@ -801,7 +837,7 @@ async function createServer() {
       }
 
       job.updatedAt = new Date().toISOString();
-      await jsonFileStorageRepository.save(db);
+      await studioStorageRepository.save(db);
       res.json({ job });
     } catch (err) {
       const { status, message } = formatError(err);

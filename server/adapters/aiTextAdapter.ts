@@ -21,6 +21,7 @@ import type {
   ScriptGenerationRequest,
   ScriptRefineRequest,
 } from './types';
+import { BG_CYCLE, WIDGET_CYCLE } from '../../src/data/editorPresets';
 
 const MODEL = 'gemini-helium';
 
@@ -400,27 +401,6 @@ ${charList || 'aarav => Aarav'}`,
       'storyboard scenes'
     );
 
-    const bgCycle = [
-      'security-green-grid',
-      'auth-purple-grid',
-      'teal-purple-grid',
-      'chai-stall',
-      'alert-red-grid',
-      'neon-terminal',
-      'obsidian-gold',
-    ] as const;
-    const widgetCycle = [
-      'chai-prep',
-      'security',
-      'auth',
-      'backend',
-      'orders',
-      'website',
-      'uiux',
-      'voting',
-      'reveal',
-    ] as const;
-
     return rawScenes.map((s, idx) => ({
       order: idx + 1,
       title: s.title || `Scene ${idx + 1}`,
@@ -428,8 +408,8 @@ ${charList || 'aarav => Aarav'}`,
       dialogue: s.dialogue || '',
       voiceover: s.voiceover || s.dialogue || '',
       characterId: s.characterId || characters[0]?.id || null,
-      characterName: s.characterName || characters[0]?.name || 'Aarav',
-      backgroundPreset: s.backgroundPreset || bgCycle[idx % bgCycle.length],
+      characterName: s.characterName || characters[0]?.name || 'Chuskify Boy',
+      backgroundPreset: s.backgroundPreset || BG_CYCLE[idx % BG_CYCLE.length],
       backgroundLabel: s.backgroundLabel || 'Animated Grid Stage',
       cameraMovement: s.cameraMovement || 'Gentle zoom in',
       animationInstructions: s.animationInstructions || 'Distinct 2D cartoon scene animation with caption',
@@ -444,7 +424,7 @@ ${charList || 'aarav => Aarav'}`,
       hasCustomLogo: idx === rawScenes.length - 1,
       infographicWidget:
         s.infographicWidget ||
-        (idx === rawScenes.length - 1 ? 'reveal' : widgetCycle[idx % widgetCycle.length]),
+        (idx === rawScenes.length - 1 ? 'reveal' : WIDGET_CYCLE[idx % WIDGET_CYCLE.length]),
       infographicItems:
         Array.isArray(s.infographicItems) && s.infographicItems.length > 0
           ? s.infographicItems
@@ -462,17 +442,26 @@ ${charList || 'aarav => Aarav'}`,
       system_instruction: `You are the AI Creative Director Assistant inside CHUSKIFY AI STUDIO.
 Respond naturally in the same language the user writes (Hindi, English, or Hinglish).
 NEVER pretend you silently overwrote anything—always propose a structured change that the user can preview and click "Apply Change" or "Cancel Change" on.
-Valid target values: "script", "scene", "add_scene", "remove_scene", "build_storyboard", "voice", "duration", "ending_logo".
+Valid target values: "script", "scene", "add_scene", "remove_scene", "build_storyboard", "generate_image", "voice", "duration", "ending_logo".
+
+CRITICAL FOR "generate_image":
+When the user asks to create/generate/make an image, poster, banner, thumbnail, mascot art, or scene photo (e.g. "image banao", "poster design karo", "mascot ke sath thumbnail banao", "generate a photo"):
+- Set target = "generate_image".
+- Set payloadJson to {"prompt": "<detailed English studio art prompt>", "aspectRatio": "9:16"|"16:9"|"1:1"|"4:5", "referenceAssetPaths": [...]}.
+- Include official Chuskify mascot references inside referenceAssetPaths when relevant:
+  - Male mascot: "/assets/aistudio/male_mascot_e12a2248.jpeg"
+  - Female mascot: "/assets/aistudio/mascot_female_18445ec9.jpeg"
+  - Golden logo: "/assets/aistudio/Chuskify_Golden_Chai_Logo_-_Copy_05b4172b.png"
 
 CRITICAL FOR "build_storyboard":
 When the user pastes a script, topic, or says "is script ko alag-alag scene mein divide karo", "har scene ka alag 2D animated cartoon video banao", or "is prompt ka complete video banao":
 - Set target = "build_storyboard".
 - Analyze the prompt/script and split it into 4 to 8 DISTINCT scenes inside payloadJson as {"scenes": [...]}.
-- Give EVERY scene a DIFFERENT backgroundPreset ("security-green-grid", "auth-purple-grid", "teal-purple-grid", "alert-red-grid", "chai-stall", "neon-terminal", "obsidian-gold") and DIFFERENT infographicWidget ("security", "auth", "backend", "uiux", "chai-prep", "orders", "website", "voting", "reveal") so no two scenes look the same!
-- Each scene object must have: title, duration (5-12), dialogue, voiceover, backgroundPreset, backgroundLabel, characterName, captionOverlay, infographicWidget, infographicItems (3-5 short labels), soundEffects, transition.
+- Give EVERY scene a DIFFERENT backgroundPreset ("security-green-grid", "auth-purple-grid", "teal-purple-grid", "alert-red-grid", "chai-stall", "neon-terminal", "obsidian-gold", "mumbai-night") and DIFFERENT infographicWidget ("security", "auth", "backend", "uiux", "chai-prep", "orders", "website", "voting", "reveal") so no two scenes look the same!
+- Each scene object must have: title, duration (5-12), dialogue, voiceover, backgroundPreset, backgroundLabel, characterName, captionOverlay, infographicWidget, infographicItems (3-5 short labels), soundEffects, transition, mascotSide ("left" or "right"), mascotPose ("wave"|"shield"|"point"|"cheer"|"serve").
 
 For other targets:
-- "scene": include sceneId (if matching an existing scene) and payload with fields to update (title, dialogue, voiceover, backgroundPreset, backgroundLabel, infographicWidget, infographicItems, animationInstructions, visualPrompt, characterName, duration, captionOverlay, soundEffects).
+- "scene": include sceneId (if matching an existing scene) and payload with fields to update (title, dialogue, voiceover, backgroundPreset, backgroundLabel, infographicWidget, infographicItems, animationInstructions, visualPrompt, characterName, duration, captionOverlay, soundEffects, mascotPose, mascotSide, sfxId).
 - "add_scene": put full new scene fields including infographicWidget and infographicItems in payload.
 - "voice": set payload.gender ("Male" or "Female") and optional payload.language / payload.emotion.
 - "duration": set payload.duration (30 to 720 seconds).
@@ -512,6 +501,7 @@ Available Characters: ${req.characters.map((c) => `${c.id}:${c.name}`).join(', '
                 'add_scene',
                 'remove_scene',
                 'build_storyboard',
+                'generate_image',
                 'voice',
                 'duration',
                 'ending_logo',
@@ -539,6 +529,7 @@ Available Characters: ${req.characters.map((c) => `${c.id}:${c.name}`).join(', '
         | 'add_scene'
         | 'remove_scene'
         | 'build_storyboard'
+        | 'generate_image'
         | 'voice'
         | 'duration'
         | 'ending_logo';

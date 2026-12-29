@@ -7,6 +7,10 @@ export const IMG = {
   aarav: '/src/assets/images/char_aarav_host_1798571261317.jpg',
   maya: '/src/assets/images/char_maya_analyst_1798571259526.jpg',
   coverChai: '/src/assets/images/cover_chai_reels_1798571261463.jpg',
+  chuskifyBoy: '/assets/aistudio/male_mascot_e12a2248.jpeg',
+  chuskifyGirl: '/assets/aistudio/mascot_female_18445ec9.jpeg',
+  comingSoonBanner: '/assets/aistudio/Coming_Soon__Hot_Chai_in_Indore_-_Copy_6e0c1cc5.png',
+  chuskifyLogo: '/assets/aistudio/Chuskify_Golden_Chai_Logo_-_Copy_05b4172b.png',
 };
 
 export const VOICE_PRESETS: VoicePreset[] = [
@@ -123,6 +127,38 @@ export function createSeedDatabase(): StudioDatabase {
         'Sample baseline (no social analytics API connected yet): fast 3-second question hooks and recurring character banter hold viewer curiosity better than slow text intros.',
     },
     characters: [
+      {
+        id: 'char-chuskify-boy',
+        name: 'Chuskify Boy',
+        role: 'Official Male Brand Mascot & Host',
+        referenceImageUrl: IMG.chuskifyBoy,
+        appearanceDescription:
+          'Energetic young Indian cartoon mascot with messy brown hair, winking friendly smile, light beard, holding a steaming kulhad cup of chai and giving a thumbs up.',
+        clothing: 'Matte black hoodie with CPC chai crest, dark joggers, black-white-gold sneakers, smartwatch.',
+        colors: '#111111 matte black, #D4AF37 gold, #C26B36 terracotta kulhad',
+        facialFeatures: 'Expressive brown eyes, playful wink, warm grin, crisp cartoon cel shading.',
+        artStyle: 'Official Chuskify stylized 3D-2D mascot character',
+        expressions: ['Winking smile', 'Excited', 'Explaining', 'Proud thumbs up', 'Sipping chai'],
+        poses: ['Holding kulhad + thumbs up', 'Pointing to board', 'Waving hello', 'Celebrating launch'],
+        accentColor: '#D4AF37',
+        createdAt: threeDaysAgo,
+      },
+      {
+        id: 'char-chuskify-girl',
+        name: 'Chuskify Girl',
+        role: 'Official Female Brand Mascot & Co-Host',
+        referenceImageUrl: IMG.chuskifyGirl,
+        appearanceDescription:
+          'Cheerful Indian cartoon mascot with dark hair tied in a neat high bun, playful wink, holding a steaming kulhad cup of chai.',
+        clothing: 'Maroon Chai Pe Charcha t-shirt, dark charcoal jeans, maroon-white sneakers, silver hoop earrings.',
+        colors: '#7F1D2D maroon, #D4AF37 gold, #C26B36 terracotta kulhad',
+        facialFeatures: 'Warm winking expression, friendly smile, glossy cartoon eyes.',
+        artStyle: 'Official Chuskify stylized 3D cartoon figurine mascot',
+        expressions: ['Playful wink', 'Warm smile', 'Curious', 'Cheerful host', 'Surprised'],
+        poses: ['Holding kulhad on hip', 'Greeting audience', 'Pointing at offers', 'Q&A reaction'],
+        accentColor: '#F43F5E',
+        createdAt: threeDaysAgo,
+      },
       {
         id: 'char-aarav',
         name: 'Aarav',
