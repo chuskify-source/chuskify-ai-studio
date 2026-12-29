@@ -1,0 +1,6 @@
+{
+  "name": "Chuskify AI Studio",
+  "description": "AI-powered reel production studio for generating ideas, scripts, storyboards, character consistency, scene previews, and animated video exports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
