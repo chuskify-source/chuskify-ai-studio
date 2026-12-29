@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BookOpen,
   CalendarDays,
   Clapperboard,
   Download,
@@ -27,6 +28,7 @@ import { CreateReelPage, type CreateReelFormValues } from './pages/CreateReelPag
 import { DailySeriesPage } from './pages/DailySeriesPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ExportsPage } from './pages/ExportsPage';
+import { HowToUsePage } from './pages/HowToUsePage';
 import { IdeaLabPage } from './pages/IdeaLabPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -41,6 +43,7 @@ import type {
   CharacterProfile,
   CoverAndCaption,
   IdeaItem,
+  InfographicWidget,
   NavPage,
   ProjectLanguage,
   ProjectVersion,
@@ -67,6 +70,7 @@ const NAV_ITEMS: Array<{ id: NavPage; label: string; icon: typeof LayoutDashboar
   { id: 'social', label: 'Social Automation Hub', icon: CalendarDays },
   { id: 'settings', label: 'AI Settings', icon: Settings },
   { id: 'connections', label: 'API Connections', icon: Plug },
+  { id: 'guide', label: 'How to Use', icon: BookOpen },
 ];
 
 const EMPTY_SCRIPT: ScriptSection = {
@@ -781,11 +785,94 @@ export default function App() {
             idx === lastIdx ? { ...s, hasCustomLogo: true, approvalStatus: 'pending' } : s
           );
         }
+      } else if (change.target === 'build_storyboard') {
+        const rawScenes = Array.isArray(p.scenes) ? p.scenes : [];
+        if (rawScenes.length > 0) {
+          const bgCycle: BackgroundPreset[] = [
+            'security-green-grid',
+            'auth-purple-grid',
+            'teal-purple-grid',
+            'chai-stall',
+            'alert-red-grid',
+            'neon-terminal',
+            'obsidian-gold',
+            'mumbai-night',
+          ];
+          const widgetCycle: InfographicWidget[] = [
+            'security',
+            'auth',
+            'backend',
+            'chai-prep',
+            'orders',
+            'website',
+            'uiux',
+            'voting',
+            'reveal',
+          ];
+          const hydrated: SceneItem[] = rawScenes.map((raw, idx) => {
+            const item = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+            const dur = Math.max(4, Math.min(30, Number(item.duration) || 6));
+            const charName = String(item.characterName || db.characters[0]?.name || 'Chuskify Mascot');
+            const charObj = db.characters.find((c) =>
+              c.name.toLowerCase().includes(charName.toLowerCase().split(' ')[0] || '')
+            );
+            const rawBg = typeof item.backgroundPreset === 'string' ? item.backgroundPreset : '';
+            const bgPreset = (rawBg || bgCycle[idx % bgCycle.length]) as BackgroundPreset;
+            const rawWidget = typeof item.infographicWidget === 'string' ? item.infographicWidget : '';
+            const widget = (rawWidget || widgetCycle[idx % widgetCycle.length]) as InfographicWidget;
+            const itemsList = Array.isArray(item.infographicItems)
+              ? item.infographicItems.map((x) => String(x)).filter(Boolean).slice(0, 6)
+              : undefined;
+            const title = String(item.title || `Scene ${idx + 1}`);
+            const voiceover = String(item.voiceover || item.dialogue || title);
+            return {
+              id: `sc-${Date.now()}-${idx}`,
+              order: idx + 1,
+              title,
+              duration: dur,
+              dialogue: String(item.dialogue || voiceover),
+              voiceover,
+              characterId: charObj?.id || db.characters[0]?.id || null,
+              characterName: charName,
+              backgroundPreset: bgPreset,
+              backgroundLabel: String(item.backgroundLabel || title),
+              cameraMovement: String(item.cameraMovement || 'Zoom in'),
+              animationInstructions: String(
+                item.animationInstructions || `Unique ${widget} 2D cartoon animation with mascot`
+              ),
+              soundEffects: String(item.soundEffects || 'Pop swoosh chime'),
+              visualPrompt: String(item.visualPrompt || `${title} — ${widget} animated 2D scene`),
+              previewImageUrl: charObj?.referenceImageUrl || next.thumbnailUrl,
+              transition: (['fade', 'slide', 'zoom', 'glitch', 'cut'][idx % 5] || 'slide') as SceneItem['transition'],
+              captionOverlay: String(item.captionOverlay || title.toUpperCase().slice(0, 32)),
+              approvalStatus: 'approved',
+              trimStart: 0,
+              trimEnd: dur,
+              isPreviewGenerated: true,
+              infographicWidget: widget,
+              infographicItems: itemsList,
+              mascotEnabled: item.mascotEnabled !== false,
+            };
+          });
+          next.scenes = hydrated;
+          next.scriptApproved = true;
+          next.status = 'approved';
+          next.duration = hydrated.reduce((sum, s) => sum + s.duration, 0);
+        }
       }
 
       return next;
     });
-    notify(`Applied: ${change.summary}`);
+    if (change.target === 'build_storyboard') {
+      const count = Array.isArray(change.payload?.scenes) ? change.payload.scenes.length : 0;
+      notify(
+        count > 0
+          ? `Built ${count} unique 2D cartoon scenes! Click "Preview Video" in chat to watch with voiceover.`
+          : `Applied: ${change.summary}`
+      );
+    } else {
+      notify(`Applied: ${change.summary}`);
+    }
   };
 
   const handleCancelProposedChange = (messageId: string) => {
@@ -1503,6 +1590,12 @@ export default function App() {
                 onNotify={notify}
               />
             )}
+            {page === 'guide' && (
+              <HowToUsePage
+                onNavigate={navigate}
+                onOpenChat={() => setChatOpen(true)}
+              />
+            )}
           </main>
 
           {/* Permanent / Toggleable AI Chat Assistant Side Rail */}
@@ -1517,6 +1610,8 @@ export default function App() {
                 onSend={handleChatSend}
                 onApplyChange={handleApplyProposedChange}
                 onCancelChange={handleCancelProposedChange}
+                onOpenEditor={() => navigate('editor')}
+                onOpenGuide={() => navigate('guide')}
                 onUndo={handleUndo}
                 onRedo={handleRedo}
                 onClose={() => setChatOpen(false)}

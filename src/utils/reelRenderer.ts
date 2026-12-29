@@ -1,4 +1,5 @@
 import type { AspectRatio, BackgroundPreset, ReelProject, SceneItem } from '../types/studio';
+import { drawAnimatedCartoonStage, resolveSceneWidget } from './cartoonScenes';
 
 const BG_PALETTES: Record<BackgroundPreset, { top: string; bottom: string; grid: string; accent: string }> = {
   'security-green-grid': {
@@ -214,201 +215,25 @@ export function drawChuskifySceneFrame(
 
   const img = scene.previewImageUrl && imageCache?.get(scene.previewImageUrl);
   if (useInfographicMode) {
-    // Rich dark glass backing inside the stage frame
-    ctx.fillStyle = 'rgba(5, 8, 12, 0.42)';
-    ctx.fillRect(pad, artTop, artWidth, artHeight);
-
-    const isWide = artWidth > artHeight;
-    const bounce = Math.sin(clamped * Math.PI * 6) * 4;
-    const mascotX = isWide ? pad + artWidth * 0.19 : pad + artWidth * 0.24;
-    const mascotY = artTop + artHeight * (isWide ? 0.56 : 0.72) + bounce * 0.55;
-    const scale = Math.min(artWidth, artHeight) * 0.0048;
-
-    // 1. Animated Orange Cartoon Mascot (left/lower-left)
-    if (scene.mascotEnabled !== false) {
-      ctx.save();
-      ctx.translate(mascotX, mascotY);
-      ctx.scale(scale, scale);
-
-      // Floor shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.beginPath();
-      ctx.ellipse(0, 74, 34, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Legs walking gently
-      const legSwing = Math.sin(clamped * Math.PI * 8) * 6;
-      ctx.strokeStyle = '#C2410C';
-      ctx.lineWidth = 8;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-12, 34);
-      ctx.lineTo(-14 - legSwing, 68);
-      ctx.moveTo(12, 34);
-      ctx.lineTo(14 + legSwing, 68);
-      ctx.stroke();
-
-      // Waving arm pointing at infographic cards
-      const armWave = Math.sin(clamped * Math.PI * 6) * 14;
-      ctx.strokeStyle = '#FB923C';
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(22, 8);
-      ctx.lineTo(48, -16 - armWave * 0.5);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-22, 8);
-      ctx.lineTo(-42, 24 + armWave * 0.25);
-      ctx.stroke();
-
-      // Body
-      ctx.fillStyle = '#F97316';
-      ctx.strokeStyle = '#111111';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(-24, -4, 48, 44, 16);
-      ctx.fill();
-      ctx.stroke();
-
-      // Gold badge dot on chest
-      ctx.fillStyle = '#F2D98A';
-      ctx.beginPath();
-      ctx.arc(0, 16, 6, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Head
-      ctx.fillStyle = '#FB923C';
-      ctx.beginPath();
-      ctx.arc(0, -28, 28, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Eyes (blinking occasionally)
-      const blink = Math.sin(clamped * Math.PI * 5) > 0.94;
-      ctx.fillStyle = '#111111';
-      if (blink) {
-        ctx.fillRect(-13, -32, 8, 2.5);
-        ctx.fillRect(5, -32, 8, 2.5);
-      } else {
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        ctx.arc(-9, -32, 6, 0, Math.PI * 2);
-        ctx.arc(9, -32, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#111111';
-        ctx.beginPath();
-        ctx.arc(-7, -32, 3, 0, Math.PI * 2);
-        ctx.arc(11, -32, 3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Smile
-      ctx.strokeStyle = '#111111';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(0, -20, 9, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    // 2. Animated UI Card / Diagram Header
-    const panelX = isWide ? pad + artWidth * 0.36 : pad + 18;
-    const panelY = artTop + 18;
-    const panelW = isWide ? artWidth * 0.6 : artWidth - 36;
-    const widgetType = scene.infographicWidget || 'security';
+    const resolvedWidget = resolveSceneWidget(scene.infographicWidget, scene.title, scene.order);
     const items =
       scene.infographicItems && scene.infographicItems.length > 0
         ? scene.infographicItems
-        : [scene.title, scene.backgroundLabel, 'Animated UI', 'Live Voiceover'];
+        : [scene.title, scene.backgroundLabel, '2D Cartoon', 'Live Voice'];
 
-    // Mini window frame at top of infographic zone
-    const cardH = Math.round(artHeight * (isWide ? 0.28 : 0.22));
-    ctx.fillStyle = 'rgba(15, 18, 24, 0.9)';
-    ctx.strokeStyle = pal.accent;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect(panelX, panelY, panelW, cardH, 12);
-    ctx.fill();
-    ctx.stroke();
-
-    // Window dots
-    const dotColors = ['#F87171', '#FBBF24', '#34D399'];
-    dotColors.forEach((c, idx) => {
-      ctx.fillStyle = c;
-      ctx.beginPath();
-      ctx.arc(panelX + 14 + idx * 12, panelY + 13, 3, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    const widgetTitles: Record<string, string> = {
-      security: 'SECURITY SHIELD · ACTIVE',
-      auth: 'LOGIN / ACCESS CONTROL',
-      backend: 'SERVER & DATABASE CLUSTER',
-      uiux: 'COMMAND PALETTE · ⌘K',
-      reveal: 'PRODUCTION READY ✓',
-      'chai-prep': 'CHAI PREP PIPELINE',
-      orders: 'LIVE ORDER DATABASE',
-      voting: 'AUDIENCE VOTING POLL',
-      website: 'CHUSKIFY WEBSITE UI',
-    };
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = `700 ${Math.max(10, Math.round(width * 0.025))}px "JetBrains Mono", monospace`;
-    ctx.fillText(widgetTitles[widgetType] || 'ANIMATED SYSTEM', panelX + 54, panelY + 17);
-
-    // Animated progress/signal bars inside card
-    const bars = 6;
-    const barGap = 8;
-    const barStartX = panelX + 14;
-    const barAreaW = panelW - 28;
-    const barW = Math.max(8, (barAreaW - barGap * (bars - 1)) / bars);
-    for (let i = 0; i < bars; i++) {
-      const wave = 0.28 + 0.62 * Math.abs(Math.sin(clamped * Math.PI * 4 + i * 0.7));
-      const bh = Math.max(6, (cardH - 36) * wave);
-      ctx.fillStyle = i % 2 === 0 ? pal.accent : '#F2D98A';
-      ctx.beginPath();
-      ctx.roundRect(barStartX + i * (barW + barGap), panelY + cardH - 10 - bh, barW, bh, 4);
-      ctx.fill();
-    }
-
-    // 3. Cascading animated topic badges/chips
-    const cols = isWide ? 3 : 2;
-    const chipStartY = panelY + cardH + 14;
-    const chipGapX = 8;
-    const chipGapY = 8;
-    const chipW = (panelW - chipGapX * (cols - 1)) / cols;
-    const chipH = Math.max(26, Math.round(artHeight * (isWide ? 0.13 : 0.088)));
-    const visibleItems = items.slice(0, isWide ? 9 : 8);
-
-    visibleItems.forEach((label, idx) => {
-      const revealAt = (idx / Math.max(1, visibleItems.length)) * 0.55;
-      const alpha = Math.max(0.18, Math.min(1, (clamped - revealAt) * 5 + 0.35));
-      const col = idx % cols;
-      const row = Math.floor(idx / cols);
-      const x = panelX + col * (chipW + chipGapX);
-      const y = chipStartY + row * (chipH + chipGapY);
-      if (y + chipH > artTop + artHeight - 10) return;
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = 'rgba(10, 12, 16, 0.88)';
-      ctx.strokeStyle = idx === visibleItems.length - 1 ? '#F2D98A' : 'rgba(255,255,255,0.22)';
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.roundRect(x, y, chipW, chipH, 8);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = pal.accent;
-      ctx.beginPath();
-      ctx.arc(x + 11, y + chipH / 2, 3, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = `600 ${Math.max(9, Math.round(width * (isWide ? 0.017 : 0.025)))}px "DM Sans", sans-serif`;
-      const trimmed = label.length > 18 ? `${label.slice(0, 17)}…` : label;
-      ctx.fillText(trimmed, x + 20, y + chipH / 2 + 4);
-      ctx.restore();
+    drawAnimatedCartoonStage({
+      ctx,
+      pad,
+      artTop,
+      artWidth,
+      artHeight,
+      width,
+      accent: pal.accent,
+      widget: resolvedWidget,
+      items,
+      clamped,
+      sceneOrder: scene.order,
+      mascotEnabled: scene.mascotEnabled !== false,
     });
   } else if (img && img.complete && img.naturalWidth > 0) {
     const imgRatio = img.naturalWidth / img.naturalHeight;

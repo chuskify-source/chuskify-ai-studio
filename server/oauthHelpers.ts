@@ -47,12 +47,21 @@ export function getExpectedOrigin(): string {
   }
 }
 
+const EXTRA_ALLOWED_ORIGINS = [
+  'https://chuskifyaistudio.abasthan.app',
+  'https://cinder-total-frog.abasthan.app',
+];
+
 export function isAllowedRequestOrigin(originHeader: string | undefined): boolean {
   if (!originHeader) return false;
-  return originHeader === getExpectedOrigin();
+  if (originHeader === getExpectedOrigin()) return true;
+  return EXTRA_ALLOWED_ORIGINS.includes(originHeader);
 }
 
-export function getRedirectUri(callbackPath = '/auth/callback'): string {
+export function getRedirectUri(callbackPath = '/auth/callback', requestOrigin?: string): string {
+  if (requestOrigin && isAllowedRequestOrigin(requestOrigin)) {
+    return `${requestOrigin.replace(/\/+$/, '')}${callbackPath}`;
+  }
   return `${getAppUrl()}${callbackPath}`;
 }
 

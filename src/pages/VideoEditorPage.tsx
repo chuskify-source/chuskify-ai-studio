@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Download,
   Loader2,
@@ -16,6 +16,7 @@ import type { AudioSettings, ReelProject, SceneItem, TransitionType } from '../t
 import { downloadBlobFile, recordReelToVideoBlob } from '../utils/reelRenderer';
 import {
   playSceneTransitionSfx,
+  prefetchSceneVoice,
   setAmbientMusicPlaying,
   speakSceneVoice,
   stopAllVoice,
@@ -56,7 +57,21 @@ export function VideoEditorPage({
   const [voiceMuted, setVoiceMuted] = useState(false);
   const [voiceEngine, setVoiceEngine] = useState<VoiceEngineMode>('auto');
   const [lastEngineUsed, setLastEngineUsed] = useState<'gemini-tts' | 'browser-tts' | null>(null);
-  const [lastSpokenSceneId, setLastSpokenSceneId] = useState<string | null>(null);
+  const [voiceLoading, setVoiceLoading] = useState(false);
+  const spokenSceneIdRef = useRef<string | null>(null);
+  const voiceSpeakingRef = useRef<boolean>(false);
+  const voiceFinishedRef = useRef<boolean>(false);
+  const sceneStartTimes = useMemo(() => {
+    const starts: number[] = [];
+    let cursor = 0;
+    if (project) {
+      for (const s of project.scenes) {
+        starts.push(cursor);
+        cursor += Math.max(1, (s.trimEnd || s.duration) - (s.trimStart || 0));
+      }
+    }
+    return starts;
+  }, [project]);
 
   const totalDuration = useMemo(() => {
     if (!project) return 0;
@@ -80,26 +95,52 @@ export function VideoEditorPage({
     if (!playing) {
       stopAllVoice();
       setAmbientMusicPlaying(false);
-      setLastSpokenSceneId(null);
+      spokenSceneIdRef.current = null;
+      voiceSpeakingRef.current = false;
+      voiceFinishedRef.current = false;
+      setVoiceLoading(false);
       return;
     }
     if (project && !voiceMuted) {
       setAmbientMusicPlaying(project.audio.musicVolume > 0.02, project.audio.musicVolume);
     }
-    const interval = setInterval(() => {
+    const interval = window.setInterval(() => {
       setCurrentTime((prev) => {
+        if (!project || project.scenes.length === 0) return prev;
+        // Find current scene index and its end time
+        let sIdx = 0;
+        let sceneEnd = totalDuration;
+        for (let i = 0; i < project.scenes.length; i++) {
+          const st = sceneStartTimes[i] ?? 0;
+          const dur = Math.max(1, (project.scenes[i].trimEnd || project.scenes[i].duration) - (project.scenes[i].trimStart || 0));
+          if (prev < st + dur || i === project.scenes.length - 1) {
+            sIdx = i;
+            sceneEnd = st + dur;
+            break;
+          }
+        }
         const next = prev + 0.1;
+        // Hold near the end of the current scene while voiceover is still speaking so narration NEVER cuts off!
+        if (!voiceMuted && voiceSpeakingRef.current && !voiceFinishedRef.current && next >= sceneEnd - 0.15) {
+          return Math.max(prev, sceneEnd - 0.15);
+        }
+        // If voice finished early on a long silent scene, smoothly advance to next scene
         if (next >= totalDuration) {
+          if (!voiceMuted && voiceSpeakingRef.current && !voiceFinishedRef.current) {
+            return totalDuration - 0.1;
+          }
           setPlaying(false);
           stopAllVoice();
           setAmbientMusicPlaying(false);
           return 0;
         }
+        // Keep last scene active cleanly
+        void sIdx;
         return next;
       });
     }, 100);
-    return () => clearInterval(interval);
-  }, [playing, totalDuration, project, voiceMuted]);
+    return () => window.clearInterval(interval);
+  }, [playing, totalDuration, project, voiceMuted, sceneStartTimes]);
 
   useEffect(() => {
     return () => {
@@ -110,14 +151,17 @@ export function VideoEditorPage({
 
   // Locate active scene at playhead (computed unconditionally for hooks safety)
   let acc = 0;
+  let activeSceneIndex = 0;
   let activeScene = project?.scenes[0] ?? null;
   let sceneProgress = 0;
   if (project && project.scenes.length > 0) {
-    for (const s of project.scenes) {
+    for (let i = 0; i < project.scenes.length; i++) {
+      const s = project.scenes[i];
       const dur = Math.max(1, (s.trimEnd || s.duration) - (s.trimStart || 0));
-      if (currentTime <= acc + dur) {
+      if (currentTime <= acc + dur || i === project.scenes.length - 1) {
+        activeSceneIndex = i;
         activeScene = s;
-        sceneProgress = (currentTime - acc) / dur;
+        sceneProgress = Math.max(0, Math.min(1, (currentTime - acc) / dur));
         break;
       }
       acc += dur;
@@ -126,11 +170,27 @@ export function VideoEditorPage({
 
   useEffect(() => {
     if (!playing || !project || !activeScene || voiceMuted) return;
-    if (lastSpokenSceneId === activeScene.id) return;
-    setLastSpokenSceneId(activeScene.id);
+    if (spokenSceneIdRef.current === activeScene.id) return;
+    spokenSceneIdRef.current = activeScene.id;
+    voiceSpeakingRef.current = true;
+    voiceFinishedRef.current = false;
+
     if (project.audio.sfxEnabled) {
       playSceneTransitionSfx(project.audio.sfxVolume);
     }
+
+    // Prefetch NEXT scene voiceover in background for seamless zero-gap playback
+    const nextScene = project.scenes[activeSceneIndex + 1];
+    if (nextScene) {
+      prefetchSceneVoice({
+        text: nextScene.voiceover || nextScene.dialogue || nextScene.title,
+        voice: project.audio.voiceName,
+        gender: project.audio.gender,
+        language: project.audio.language,
+        mode: voiceEngine,
+      });
+    }
+
     const line = activeScene.voiceover || activeScene.dialogue || activeScene.title;
     speakSceneVoice({
       text: line,
@@ -141,10 +201,15 @@ export function VideoEditorPage({
       pitch: project.audio.pitch,
       volume: project.audio.voiceVolume,
       mode: voiceEngine,
+      onLoading: (loading) => setVoiceLoading(loading),
       onEngineUsed: (eng) => setLastEngineUsed(eng),
+      onEnded: () => {
+        voiceSpeakingRef.current = false;
+        voiceFinishedRef.current = true;
+      },
       onError: (msg) => onNotify(msg, 'info'),
     });
-  }, [playing, activeScene, voiceMuted, lastSpokenSceneId, project, voiceEngine, onNotify]);
+  }, [playing, activeScene?.id, activeSceneIndex, voiceMuted, voiceEngine]);
 
   if (!project || project.scenes.length === 0 || !activeScene) {
     return (
@@ -375,7 +440,8 @@ export function VideoEditorPage({
                 <option value="browser-tts">Instant Browser Voice</option>
               </select>
             </label>
-            {lastEngineUsed && (
+            {voiceLoading && <span className="text-[#F2D98A]">Loading voice...</span>}
+            {!voiceLoading && lastEngineUsed && (
               <span className="text-emerald-400">
                 Active audio: {lastEngineUsed === 'gemini-tts' ? 'Gemini AI WAV' : 'Browser Speech'}
               </span>

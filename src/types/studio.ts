@@ -11,7 +11,8 @@ export type NavPage =
   | 'editor'
   | 'exports'
   | 'settings'
-  | 'connections';
+  | 'connections'
+  | 'guide';
 
 export type ProjectLanguage = 'Hindi' | 'English' | 'Hinglish';
 
@@ -269,7 +270,7 @@ export interface ReelProject {
 export interface ProposedChange {
   id: string;
   summary: string;
-  target: 'script' | 'scene' | 'add_scene' | 'remove_scene' | 'voice' | 'duration' | 'ending_logo';
+  target: 'script' | 'scene' | 'add_scene' | 'remove_scene' | 'build_storyboard' | 'voice' | 'duration' | 'ending_logo';
   sceneId?: string;
   sceneNumber?: number;
   explanation: string;

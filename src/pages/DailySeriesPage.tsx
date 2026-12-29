@@ -28,6 +28,7 @@ import {
   recordSeriesEpisodeToVideoBlob,
 } from '../utils/seriesRenderer';
 import {
+  prefetchSceneVoice,
   setAmbientMusicPlaying,
   speakSceneVoice,
   stopAllVoice,
@@ -134,24 +135,43 @@ export function DailySeriesPage({
   useEffect(() => {
     if (!playingVoice || !activeEpisode || !activeScene || muted) return;
     setAmbientMusicPlaying(true, 0.14);
+
+    // Prefetch next episode scene narration in the background
+    const nextScene = activeEpisode.scenes[selectedSceneIdx + 1];
+    if (nextScene) {
+      prefetchSceneVoice({
+        text: nextScene.dialogue,
+        voice: activeSeries?.hostCharacterName || 'Aarav',
+        language: activeSeries?.language || 'Hinglish',
+        mode: 'auto',
+      });
+    }
+
+    let cancelled = false;
     speakSceneVoice({
       text: activeScene.dialogue,
       voice: activeSeries?.hostCharacterName || 'Aarav',
       language: activeSeries?.language || 'Hinglish',
       volume: 0.95,
       mode: 'auto',
+      onEnded: () => {
+        if (cancelled) return;
+        window.setTimeout(() => {
+          if (cancelled) return;
+          if (selectedSceneIdx < activeEpisode.scenes.length - 1) {
+            setSelectedSceneIdx((i) => i + 1);
+          } else {
+            setPlayingVoice(false);
+            stopAllVoice();
+            setAmbientMusicPlaying(false);
+          }
+        }, 350);
+      },
     });
-    const timer = window.setTimeout(() => {
-      if (selectedSceneIdx < activeEpisode.scenes.length - 1) {
-        setSelectedSceneIdx((i) => i + 1);
-      } else {
-        setPlayingVoice(false);
-        stopAllVoice();
-        setAmbientMusicPlaying(false);
-      }
-    }, Math.max(4000, activeScene.duration * 1000));
-    return () => window.clearTimeout(timer);
-  }, [playingVoice, activeEpisode, activeScene, activeSeries, selectedSceneIdx, muted]);
+    return () => {
+      cancelled = true;
+    };
+  }, [playingVoice, activeEpisode?.id, activeScene?.id, activeSeries?.id, selectedSceneIdx, muted]);
 
   const handleCreateSeries = () => {
     if (!draftTitle.trim() || !draftPremise.trim()) {

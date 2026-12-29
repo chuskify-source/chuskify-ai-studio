@@ -400,27 +400,56 @@ ${charList || 'aarav => Aarav'}`,
       'storyboard scenes'
     );
 
+    const bgCycle = [
+      'security-green-grid',
+      'auth-purple-grid',
+      'teal-purple-grid',
+      'chai-stall',
+      'alert-red-grid',
+      'neon-terminal',
+      'obsidian-gold',
+    ] as const;
+    const widgetCycle = [
+      'chai-prep',
+      'security',
+      'auth',
+      'backend',
+      'orders',
+      'website',
+      'uiux',
+      'voting',
+      'reveal',
+    ] as const;
+
     return rawScenes.map((s, idx) => ({
       order: idx + 1,
       title: s.title || `Scene ${idx + 1}`,
-      duration: Math.max(3, Math.min(20, Number(s.duration) || 5)),
+      duration: Math.max(4, Math.min(30, Number(s.duration) || 6)),
       dialogue: s.dialogue || '',
-      voiceover: s.voiceover || '',
+      voiceover: s.voiceover || s.dialogue || '',
       characterId: s.characterId || characters[0]?.id || null,
       characterName: s.characterName || characters[0]?.name || 'Aarav',
-      backgroundPreset: s.backgroundPreset || 'teal-purple-grid',
-      backgroundLabel: s.backgroundLabel || 'Teal & Purple Grid',
+      backgroundPreset: s.backgroundPreset || bgCycle[idx % bgCycle.length],
+      backgroundLabel: s.backgroundLabel || 'Animated Grid Stage',
       cameraMovement: s.cameraMovement || 'Gentle zoom in',
-      animationInstructions: s.animationInstructions || 'Typewriter caption with icon pop-in',
+      animationInstructions: s.animationInstructions || 'Distinct 2D cartoon scene animation with caption',
       soundEffects: s.soundEffects || 'Soft whoosh + pop',
       visualPrompt: s.visualPrompt || s.title || '',
-      transition: s.transition || 'slide',
+      transition: s.transition || (idx % 2 === 0 ? 'zoom' : 'slide'),
       captionOverlay: s.captionOverlay || s.title || '',
       approvalStatus: 'pending' as const,
       trimStart: 0,
-      trimEnd: Math.max(3, Math.min(20, Number(s.duration) || 5)),
-      isPreviewGenerated: false,
+      trimEnd: Math.max(4, Math.min(30, Number(s.duration) || 6)),
+      isPreviewGenerated: true,
       hasCustomLogo: idx === rawScenes.length - 1,
+      infographicWidget:
+        s.infographicWidget ||
+        (idx === rawScenes.length - 1 ? 'reveal' : widgetCycle[idx % widgetCycle.length]),
+      infographicItems:
+        Array.isArray(s.infographicItems) && s.infographicItems.length > 0
+          ? s.infographicItems
+          : [s.title || `Scene ${idx + 1}`, s.captionOverlay || 'Animated Beat', 'Chuskify 2D'],
+      mascotEnabled: s.mascotEnabled !== false,
     }));
   },
 
@@ -433,13 +462,22 @@ ${charList || 'aarav => Aarav'}`,
       system_instruction: `You are the AI Creative Director Assistant inside CHUSKIFY AI STUDIO.
 Respond naturally in the same language the user writes (Hindi, English, or Hinglish).
 NEVER pretend you silently overwrote anything—always propose a structured change that the user can preview and click "Apply Change" or "Cancel Change" on.
-Valid target values: "script", "scene", "add_scene", "remove_scene", "voice", "duration", "ending_logo".
-When target is "scene", include sceneId (if matching an existing scene) and payload with fields to update (title, dialogue, voiceover, backgroundPreset, backgroundLabel, animationInstructions, visualPrompt, characterName, duration, captionOverlay, soundEffects).
-When target is "add_scene", put the full new scene fields in payload.
-When target is "voice", set payload.gender ("Male" or "Female") and optional payload.language / payload.emotion.
-When target is "duration", set payload.duration (number of seconds, e.g. 30).
-When target is "ending_logo", set payload.hasCustomLogo: true.
-When target is "script", set payload.openingHook / narration / endingCta / etc.
+Valid target values: "script", "scene", "add_scene", "remove_scene", "build_storyboard", "voice", "duration", "ending_logo".
+
+CRITICAL FOR "build_storyboard":
+When the user pastes a script, topic, or says "is script ko alag-alag scene mein divide karo", "har scene ka alag 2D animated cartoon video banao", or "is prompt ka complete video banao":
+- Set target = "build_storyboard".
+- Analyze the prompt/script and split it into 4 to 8 DISTINCT scenes inside payloadJson as {"scenes": [...]}.
+- Give EVERY scene a DIFFERENT backgroundPreset ("security-green-grid", "auth-purple-grid", "teal-purple-grid", "alert-red-grid", "chai-stall", "neon-terminal", "obsidian-gold") and DIFFERENT infographicWidget ("security", "auth", "backend", "uiux", "chai-prep", "orders", "website", "voting", "reveal") so no two scenes look the same!
+- Each scene object must have: title, duration (5-12), dialogue, voiceover, backgroundPreset, backgroundLabel, characterName, captionOverlay, infographicWidget, infographicItems (3-5 short labels), soundEffects, transition.
+
+For other targets:
+- "scene": include sceneId (if matching an existing scene) and payload with fields to update (title, dialogue, voiceover, backgroundPreset, backgroundLabel, infographicWidget, infographicItems, animationInstructions, visualPrompt, characterName, duration, captionOverlay, soundEffects).
+- "add_scene": put full new scene fields including infographicWidget and infographicItems in payload.
+- "voice": set payload.gender ("Male" or "Female") and optional payload.language / payload.emotion.
+- "duration": set payload.duration (30 to 720 seconds).
+- "ending_logo": set payload.hasCustomLogo: true.
+- "script": set payload.openingHook / narration / endingCta / etc.
 Only omit proposedChange if the user is purely asking a question with no edit requested.`,
       input: `User Instruction: "${req.instruction}"
 Selected Scene: ${selectedScene ? JSON.stringify(selectedScene) : 'None selected'}
@@ -449,10 +487,11 @@ Language: ${req.project.language}
 Duration: ${req.project.duration}s
 Voice: ${req.project.audio.voiceName} (${req.project.audio.gender}, ${req.project.audio.language})
 Script Hook: ${req.project.script.openingHook}
+Script Narration: ${req.project.script.narration}
 Ending CTA: ${req.project.script.endingCta}
 Scenes (${req.project.scenes.length}):
 ${req.project.scenes
-  .map((s) => `#${s.order} [id:${s.id}] ${s.title} (${s.duration}s) — bg:${s.backgroundPreset}, char:${s.characterName}, dialogue:"${s.dialogue}"`)
+  .map((s) => `#${s.order} [id:${s.id}] ${s.title} (${s.duration}s) — bg:${s.backgroundPreset}, widget:${s.infographicWidget || 'auto'}, char:${s.characterName}, dialogue:"${s.dialogue}"`)
   .join('\n')}
 Available Characters: ${req.characters.map((c) => `${c.id}:${c.name}`).join(', ')}`,
       store: false,
@@ -467,7 +506,16 @@ Available Characters: ${req.characters.map((c) => `${c.id}:${c.name}`).join(', '
             proposedSummary: { type: 'string' },
             target: {
               type: 'string',
-              enum: ['script', 'scene', 'add_scene', 'remove_scene', 'voice', 'duration', 'ending_logo'],
+              enum: [
+                'script',
+                'scene',
+                'add_scene',
+                'remove_scene',
+                'build_storyboard',
+                'voice',
+                'duration',
+                'ending_logo',
+              ],
             },
             sceneId: { type: 'string' },
             sceneNumber: { type: 'integer' },
@@ -490,6 +538,7 @@ Available Characters: ${req.characters.map((c) => `${c.id}:${c.name}`).join(', '
         | 'scene'
         | 'add_scene'
         | 'remove_scene'
+        | 'build_storyboard'
         | 'voice'
         | 'duration'
         | 'ending_logo';
