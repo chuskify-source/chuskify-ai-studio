@@ -17,6 +17,10 @@ import { generateBrandImage } from './server/adapters/imageAdapter';
 import { studioStorageRepository } from './server/adapters/mongooseRepository';
 import { generateSpeechWav } from './server/adapters/ttsAdapter';
 import {
+  runPromptToVideoEngine,
+  runUniversalBrain,
+} from './server/adapters/universalBrainAdapter';
+import {
   clampVideoDuration,
   createRateLimiter,
   getAuditLog,
@@ -176,6 +180,16 @@ async function createServer() {
     maxRequests: 90,
   });
 
+  // Serve brand favicon for /favicon.ico requests so browsers never log a 404
+  app.get('/favicon.ico', (_req, res) => {
+    const svgPath = path.resolve(__dirname, 'public', 'favicon.svg');
+    if (fs.existsSync(svgPath)) {
+      res.type('image/svg+xml').sendFile(svgPath);
+      return;
+    }
+    res.status(204).end();
+  });
+
   app.get('/api/security/audit', (_req, res) => {
     res.json({
       entries: getAuditLog(40),
@@ -251,6 +265,95 @@ async function createServer() {
       const { status, message } = formatError(err);
       recordAudit({
         action: 'image_failed',
+        category: 'ai',
+        status: 'error',
+        detail: message,
+        ip: getClientIp(req),
+      });
+      res.status(status).json({ error: message });
+    }
+  });
+
+  app.post('/api/ai/brain', aiRateLimiter, async (req, res) => {
+    try {
+      const question = sanitizeShortText(req.body?.question, 3500);
+      if (!question) {
+        res.status(400).json({ error: 'Please enter a question or creative prompt.' });
+        return;
+      }
+      const history = Array.isArray(req.body?.history)
+        ? req.body.history
+            .filter(
+              (m: unknown): m is { role: 'user' | 'assistant'; text: string } =>
+                Boolean(
+                  m &&
+                    typeof m === 'object' &&
+                    ((m as { role?: unknown }).role === 'user' ||
+                      (m as { role?: unknown }).role === 'assistant') &&
+                    typeof (m as { text?: unknown }).text === 'string'
+                )
+            )
+            .slice(-6)
+        : [];
+      const result = await runUniversalBrain({
+        question,
+        subject: sanitizeShortText(req.body?.subject, 60) || 'General',
+        language: req.body?.language,
+        history,
+      });
+      recordAudit({
+        action: 'universal_brain_query',
+        category: 'ai',
+        status: 'ok',
+        detail: `Intent: ${result.intent} • Subject: ${result.subject} • Confidence: ${result.confidenceLevel}`,
+        ip: getClientIp(req),
+      });
+      res.json(result);
+    } catch (err) {
+      const { status, message } = formatError(err);
+      recordAudit({
+        action: 'universal_brain_failed',
+        category: 'ai',
+        status: 'error',
+        detail: message,
+        ip: getClientIp(req),
+      });
+      res.status(status).json({ error: message });
+    }
+  });
+
+  app.post('/api/ai/prompt-to-video', aiRateLimiter, async (req, res) => {
+    try {
+      const prompt = sanitizeShortText(req.body?.prompt, 4000);
+      if (!prompt) {
+        res.status(400).json({ error: 'A video prompt is required.' });
+        return;
+      }
+      const db = await studioStorageRepository.load();
+      const duration = clampVideoDuration(req.body?.duration, 90);
+      const blueprint = await runPromptToVideoEngine({
+        prompt,
+        language: req.body?.language || db.settings.defaultLanguage,
+        duration,
+        aspectRatio: req.body?.aspectRatio || db.settings.defaultAspectRatio,
+        style: req.body?.style || '2D Cinematic Storytelling',
+        visualCategory: req.body?.visualCategory || '2d_animation',
+        audience: sanitizeShortText(req.body?.audience, 160) || db.settings.targetAudienceDefault,
+        voiceGender: req.body?.voiceGender === 'Female' ? 'Female' : 'Male',
+        existingCharacters: db.characters,
+      });
+      recordAudit({
+        action: 'prompt_to_video_generated',
+        category: 'ai',
+        status: 'ok',
+        detail: `Built "${blueprint.title}" (${blueprint.scenes.length} 2D scenes, ${duration}s).`,
+        ip: getClientIp(req),
+      });
+      res.json({ blueprint, duration });
+    } catch (err) {
+      const { status, message } = formatError(err);
+      recordAudit({
+        action: 'prompt_to_video_failed',
         category: 'ai',
         status: 'error',
         detail: message,

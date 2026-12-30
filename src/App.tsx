@@ -1,21 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
+  Brain,
   CalendarDays,
   Clapperboard,
   Download,
   Film,
   FolderOpen,
+  HelpCircle,
   LayoutDashboard,
   Lightbulb,
   Loader2,
   Menu,
   MessageSquare,
   Mic,
+  Palette,
   Plug,
   PlusSquare,
   Repeat2,
+  Search,
   Settings,
+  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -28,6 +33,7 @@ import { ConnectionsPage } from './pages/ConnectionsPage';
 import { CreateReelPage, type CreateReelFormValues } from './pages/CreateReelPage';
 import { DailySeriesPage } from './pages/DailySeriesPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { DesignStudioPage } from './pages/DesignStudioPage';
 import { ExportsPage } from './pages/ExportsPage';
 import { HowToUsePage } from './pages/HowToUsePage';
 import { IdeaLabPage } from './pages/IdeaLabPage';
@@ -35,12 +41,15 @@ import { ProjectsPage } from './pages/ProjectsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SocialHubPage } from './pages/SocialHubPage';
 import { StoryboardWorkspacePage } from './pages/StoryboardWorkspacePage';
+import { UniversalBrainPage } from './pages/UniversalBrainPage';
 import { VideoEditorPage } from './pages/VideoEditorPage';
 import { VoiceLibraryPage } from './pages/VoiceLibraryPage';
 import { studioApi } from './services/studioApi';
+import { parseManualStoryExact } from './utils/manualStoryParser';
 import type {
   AdapterConnectionInfo,
   BackgroundPreset,
+  BrainMessage,
   CharacterProfile,
   CoverAndCaption,
   IdeaItem,
@@ -59,13 +68,15 @@ import type {
 
 const NAV_ITEMS: Array<{ id: NavPage; label: string; icon: typeof LayoutDashboard }> = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'create', label: 'Create New Reel', icon: PlusSquare },
+  { id: 'brain', label: 'AI Learning (Brain)', icon: Brain },
+  { id: 'create', label: 'Create 2D Video', icon: PlusSquare },
+  { id: 'design', label: 'AI Design Studio', icon: Palette },
   { id: 'idea-lab', label: 'AI Idea Lab', icon: Lightbulb },
   { id: 'series', label: 'Daily Series Creator', icon: Repeat2 },
   { id: 'projects', label: 'My Projects', icon: FolderOpen },
   { id: 'storyboard', label: 'Storyboard', icon: Clapperboard },
   { id: 'characters', label: 'Character Library', icon: Users },
-  { id: 'voices', label: 'Voice Library', icon: Mic },
+  { id: 'voices', label: 'Voice Studio', icon: Mic },
   { id: 'editor', label: 'Video Editor', icon: Film },
   { id: 'exports', label: 'Exported Videos', icon: Download },
   { id: 'social', label: 'Social Automation Hub', icon: CalendarDays },
@@ -104,6 +115,7 @@ export default function App() {
   const [chatOpen, setChatOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [selectedSceneId, setSelectedSceneId] = useState<string | null>(null);
+  const [designInitialPrompt, setDesignInitialPrompt] = useState('');
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   // Undo / Redo stacks of project snapshots
@@ -120,6 +132,8 @@ export default function App() {
     }, 3600);
   }, []);
 
+  const CACHE_KEY = 'chuskify_studio_boot_v1';
+
   const refreshAll = useCallback(async () => {
     try {
       const data = await studioApi.loadState();
@@ -130,14 +144,46 @@ export default function App() {
       setMusicTracks(data.musicTracks);
       setLoadError(null);
       hydratedRef.current = true;
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          adapters: data.adapters,
+          aiConfigured: data.aiConfigured,
+          voices: data.voices,
+          musicTracks: data.musicTracks,
+          db: {
+            ...data.db,
+            // Trim chat image data URLs only in cache if huge
+            exports: data.db.exports.slice(0, 12),
+          },
+        }));
+      } catch {
+        // Ignore quota errors
+      }
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Unable to connect to studio backend.');
+      setLoadError((prev) => prev || (err instanceof Error ? err.message : 'Unable to connect to studio backend.'));
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
+    // Instant first paint from cached snapshot while server state refreshes in background
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const cached = JSON.parse(raw);
+        if (cached?.db?.projects) {
+          setDb(cached.db);
+          setAdapters(cached.adapters || []);
+          setAiConfigured(Boolean(cached.aiConfigured));
+          setVoices(cached.voices || []);
+          setMusicTracks(cached.musicTracks || []);
+          setLoading(false);
+        }
+      }
+    } catch {
+      // Ignore corrupt cache
+    }
     refreshAll();
   }, [refreshAll]);
 
@@ -180,7 +226,7 @@ export default function App() {
       studioApi.syncState(db).catch(() => {
         notify('Autosave failed — check server connection.', 'error');
       });
-    }, 650);
+    }, 1200);
     return () => {
       if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
     };
@@ -455,6 +501,47 @@ export default function App() {
     navigate('editor');
   };
 
+  const handleBuildManualStory = (values: CreateReelFormValues) => {
+    const parsed = parseManualStoryExact(values.topic, {
+      fallbackTitle: values.name,
+      aspectRatio: values.aspectRatio,
+      language: values.language,
+    });
+    const draftValues: CreateReelFormValues = {
+      ...values,
+      name: parsed.title,
+      duration: parsed.totalDuration,
+      aspectRatio: parsed.aspectRatio,
+      language: parsed.language,
+      style: 'Chuskify Hybrid Infographic',
+    };
+    const created = handleCreateDraft(draftValues, parsed.script);
+    if (!created) return;
+    setDb((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        projects: prev.projects.map((p) =>
+          p.id === created.id
+            ? {
+                ...p,
+                scriptApproved: true,
+                scenes: parsed.scenes,
+                status: 'approved',
+                duration: parsed.totalDuration,
+                updatedAt: new Date().toISOString(),
+              }
+            : p
+        ),
+      };
+    });
+    setSelectedSceneId(parsed.scenes[0]?.id ?? null);
+    notify(
+      `Built exact ${parsed.scenes.length}-scene 2D video (${parsed.totalDuration}s) with zero AI rewriting! Press Play for synced voice & captions.`
+    );
+    navigate('editor');
+  };
+
   const handleAutoBuildVideo = async (values: CreateReelFormValues) => {
     try {
       const { script } = await studioApi.generateScript({
@@ -513,6 +600,90 @@ export default function App() {
       navigate('editor');
     } catch (err) {
       notify(err instanceof Error ? err.message : 'Auto-build failed.', 'error');
+    }
+  };
+
+  const handleLaunchPromptToVideo = async (
+    proposal: NonNullable<BrainMessage['videoProposal']>
+  ) => {
+    try {
+      const { blueprint, duration } = await studioApi.generatePromptToVideo({
+        prompt: proposal.prompt,
+        language: proposal.language,
+        duration: proposal.duration,
+        aspectRatio: proposal.aspectRatio,
+        style: proposal.style,
+        visualCategory: '2d_animation',
+        audience: proposal.audience,
+      });
+
+      const values: CreateReelFormValues = {
+        name: blueprint.title,
+        topic: proposal.prompt,
+        objective: blueprint.genre.toLowerCase().includes('educat') ? 'Educational' : 'Storytelling',
+        targetAudience: proposal.audience,
+        language: proposal.language,
+        duration,
+        customDuration: '',
+        aspectRatio: proposal.aspectRatio,
+        style: blueprint.style,
+        tone: (['Funny', 'Emotional', 'Professional', 'Energetic', 'Educational', 'Dramatic'].includes(
+          blueprint.tone
+        )
+          ? blueprint.tone
+          : 'Emotional') as CreateReelFormValues['tone'],
+        characterStyle: `${blueprint.style} Consistent Characters`,
+      };
+
+      const created = handleCreateDraft(values, blueprint.script);
+      if (!created) return;
+
+      const now = new Date().toISOString();
+      const newChars: CharacterProfile[] = blueprint.suggestedCharacters.map((c, idx) => ({
+        id: `char-p2v-${Date.now()}-${idx}`,
+        name: c.name,
+        role: c.role,
+        appearanceDescription: c.appearanceDescription,
+        clothing: c.clothing,
+        colors: c.colors,
+        facialFeatures: c.facialFeatures,
+        artStyle: blueprint.style,
+        expressions: ['Happy', 'Sad', 'Suspense', 'Confident'],
+        poses: ['Talking', 'Walking', 'Reacting', 'Explaining'],
+        accentColor: c.accentColor || '#D4AF37',
+        createdAt: now,
+      }));
+
+      setDb((prev) => {
+        if (!prev) return prev;
+        const existingNames = new Set(prev.characters.map((c) => c.name.toLowerCase()));
+        const uniqueChars = newChars.filter((c) => !existingNames.has(c.name.toLowerCase()));
+        return {
+          ...prev,
+          characters: [...uniqueChars, ...prev.characters],
+          projects: prev.projects.map((p) =>
+            p.id === created.id
+              ? {
+                  ...p,
+                  scriptApproved: true,
+                  scenes: blueprint.scenes,
+                  status: 'approved',
+                  duration: blueprint.scenes.reduce((sum, s) => sum + s.duration, 0) || duration,
+                  audio: { ...p.audio, autoEmotionModulation: true },
+                  updatedAt: now,
+                }
+              : p
+          ),
+        };
+      });
+
+      const passCount = blueprint.qualityChecks.filter((q) => q.status === 'pass').length;
+      notify(
+        `Produced "${blueprint.title}" — ${blueprint.scenes.length} emotion-aware 2D scenes (${passCount}/${blueprint.qualityChecks.length} quality checks passed)!`
+      );
+      navigate('editor');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Prompt-to-2D-Video generation failed.', 'error');
     }
   };
 
@@ -1067,8 +1238,8 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#050505] text-white">
-        <div className="flex items-center gap-3 text-sm text-[#D4AF37]">
+      <div className="flex min-h-screen items-center justify-center bg-[#080B14] text-[#F1F5F9]">
+        <div className="flex items-center gap-3 rounded-2xl border border-[#1F2A3E] bg-[#111827] px-6 py-4 text-sm font-medium text-[#00D4FF] shadow-[0_4px_20px_rgba(0,0,0,0.42)]">
           <Loader2 className="h-5 w-5 animate-spin" />
           Loading Chuskify AI Studio...
         </div>
@@ -1078,16 +1249,18 @@ export default function App() {
 
   if (loadError || !db) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#050505] p-6 text-center">
-        <h1 className="text-xl font-bold text-white">Chuskify AI Studio</h1>
-        <p className="mt-2 max-w-md text-sm text-red-300">{loadError || 'Failed to load workspace.'}</p>
-        <button
-          type="button"
-          onClick={refreshAll}
-          className="mt-4 rounded-lg bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#050505]"
-        >
-          Retry
-        </button>
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#080B14] p-6 text-center">
+        <div className="max-w-md rounded-2xl border border-[#1F2A3E] bg-[#111827] p-8 shadow-[0_4px_20px_rgba(0,0,0,0.42)]">
+          <h1 className="text-xl font-bold text-[#F1F5F9]">Chuskify AI Studio</h1>
+          <p className="mt-2 text-sm text-[#FB7185]">{loadError || 'Failed to load workspace.'}</p>
+          <button
+            type="button"
+            onClick={refreshAll}
+            className="btn-primary mt-5 inline-flex items-center justify-center px-5 py-2.5 text-sm"
+          >
+            Retry
+          </button>
+        </div>
       </div>
     );
   }
@@ -1095,16 +1268,19 @@ export default function App() {
   const currentNavLabel = NAV_ITEMS.find((n) => n.id === page)?.label || 'Studio';
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#050505] text-white">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-[#1f1f1f] bg-[#111111] lg:flex">
-        <div className="flex h-16 items-center border-b border-[#1f1f1f] px-5">
-          <span className="font-display text-base font-extrabold tracking-tight text-[#F2D98A]">
-            CHUSKIFY AI STUDIO
+    <div className="flex h-screen overflow-hidden bg-[#080B14] text-[#F1F5F9]">
+      {/* Desktop Sidebar (250px fixed) */}
+      <aside className="hidden w-[250px] shrink-0 flex-col border-r border-[#1F2A3E] bg-[#111827] lg:flex">
+        <div className="flex h-[72px] items-center gap-2.5 border-b border-[#1F2A3E] px-5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#00D4FF] to-[#A855F7] text-white shadow-[0_6px_16px_-6px_rgba(0,212,255,0.28)]">
+            <Sparkles className="h-4.5 w-4.5" />
+          </span>
+          <span className="brand-gradient-text font-display text-[15px] font-bold tracking-tight whitespace-nowrap">
+            Chuskify Studio
           </span>
         </div>
 
-        <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4" aria-label="Main navigation">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = page === item.id;
@@ -1113,26 +1289,32 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => navigate(item.id)}
-                className={`flex w-full items-center gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
+                className={`flex h-11 w-full items-center gap-3 whitespace-nowrap rounded-[10px] px-3.5 text-left text-[13.5px] font-medium transition-all duration-200 ${
                   active
-                    ? 'bg-[#D4AF37]/14 text-[#F2D98A]'
-                    : 'text-[#A1A1A1] hover:bg-[#191919] hover:text-white'
+                    ? 'bg-[#00D4FF]/12 text-[#00D4FF]'
+                    : 'text-[#94A3B8] hover:bg-[#00D4FF]/10 hover:text-[#F1F5F9]'
                 }`}
               >
-                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#D4AF37]' : 'text-[#737373]'}`} />
+                <Icon
+                  className={`h-[18px] w-[18px] shrink-0 ${
+                    active ? 'text-[#00D4FF]' : 'text-[#64748B]'
+                  }`}
+                />
                 <span className="truncate">{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="border-t border-[#1f1f1f] p-4 text-xs text-[#888888]">
-          <p className="truncate font-medium text-[#D4D4D4]">
-            {activeProject?.name || 'No project'}
-          </p>
-          <p className="mt-0.5">
-            {aiConfigured ? 'Gemini live' : 'Demo workflow active'}
-          </p>
+        <div className="border-t border-[#1F2A3E] p-4">
+          <div className="rounded-xl bg-[#080B14] px-3.5 py-2.5 text-xs">
+            <p className="truncate font-semibold text-[#F1F5F9]">
+              {activeProject?.name || 'No active project'}
+            </p>
+            <p className="mt-0.5 text-[#94A3B8]">
+              {aiConfigured ? 'Gemini connected' : 'Local studio mode'}
+            </p>
+          </div>
         </div>
       </aside>
 
@@ -1140,22 +1322,29 @@ export default function App() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/75"
+            className="fixed inset-0 bg-black/65 backdrop-blur-[2px]"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative z-10 flex w-64 flex-col bg-[#111111] shadow-2xl">
-            <div className="flex h-14 items-center justify-between border-b border-[#1f1f1f] px-4">
-              <span className="text-sm font-extrabold text-[#F2D98A]">CHUSKIFY AI STUDIO</span>
+          <aside className="relative z-10 flex w-[264px] flex-col border-r border-[#1F2A3E] bg-[#111827] shadow-2xl">
+            <div className="flex h-[68px] items-center justify-between border-b border-[#1F2A3E] px-4">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#00D4FF] to-[#A855F7] text-white">
+                  <Sparkles className="h-4 w-4" />
+                </span>
+                <span className="brand-gradient-text font-display text-sm font-bold">
+                  Chuskify Studio
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close navigation"
-                className="p-1 text-[#A1A1A1] hover:text-white"
+                className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-[#00D4FF]/12 hover:text-[#F1F5F9]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3">
+            <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-3">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = page === item.id;
@@ -1164,11 +1353,13 @@ export default function App() {
                     key={item.id}
                     type="button"
                     onClick={() => navigate(item.id)}
-                    className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium ${
-                      active ? 'bg-[#D4AF37]/14 text-[#F2D98A]' : 'text-[#A1A1A1]'
+                    className={`flex h-11 w-full items-center gap-3 rounded-[10px] px-3.5 text-left text-sm font-medium transition-colors ${
+                      active
+                        ? 'bg-[#00D4FF]/12 text-[#00D4FF]'
+                        : 'text-[#94A3B8] hover:bg-[#00D4FF]/10 hover:text-[#F1F5F9]'
                     }`}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
+                    <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#00D4FF]' : 'text-[#64748B]'}`} />
                     <span>{item.label}</span>
                   </button>
                 );
@@ -1180,22 +1371,24 @@ export default function App() {
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Clean Top Bar */}
-        <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-[#1f1f1f] bg-[#0B0B0B] px-4 lg:px-6">
+        {/* Clean 72px White Top Header */}
+        <header className="flex h-[72px] shrink-0 items-center justify-between gap-4 border-b border-[#1F2A3E] bg-[#111827] px-4 lg:px-7">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation"
-              className="rounded-lg p-2 text-[#A1A1A1] hover:bg-[#1a1a1a] hover:text-white lg:hidden"
+              className="rounded-[10px] p-2 text-[#94A3B8] hover:bg-[#00D4FF]/12 hover:text-[#00D4FF] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex min-w-0 items-center gap-2 text-sm">
-              <span className="truncate font-semibold text-white">{currentNavLabel}</span>
+              <span className="truncate font-display text-[15px] font-semibold text-[#F1F5F9]">
+                {currentNavLabel}
+              </span>
               {activeProject && (
                 <>
-                  <span className="hidden text-[#555555] sm:inline">/</span>
+                  <span className="hidden text-[#475569] sm:inline">/</span>
                   <select
                     aria-label="Switch active project"
                     value={activeProject.id}
@@ -1204,10 +1397,10 @@ export default function App() {
                         prev ? { ...prev, activeProjectId: e.target.value } : prev
                       )
                     }
-                    className="hidden max-w-[220px] truncate rounded-lg border border-transparent bg-transparent py-1 pr-2 text-sm text-[#A1A1A1] hover:border-[#2a2a2a] hover:text-white focus:border-[#D4AF37] focus:outline-none sm:block"
+                    className="hidden max-w-[220px] truncate rounded-[10px] border border-transparent bg-transparent py-1.5 pl-1 pr-2 text-[13.5px] font-medium text-[#94A3B8] hover:border-[#1F2A3E] hover:bg-[#080B14] hover:text-[#F1F5F9] focus:border-[#00D4FF] focus:bg-[#111827] sm:block"
                   >
                     {db.projects.map((p) => (
-                      <option key={p.id} value={p.id} className="bg-[#111111] text-white">
+                      <option key={p.id} value={p.id} className="bg-[#111827] text-[#F1F5F9]">
                         {p.name}
                       </option>
                     ))}
@@ -1217,25 +1410,50 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          {/* Center Quick Search Trigger */}
+          <button
+            type="button"
+            onClick={() => setCmdOpen(true)}
+            className="hidden h-10 w-full max-w-xs items-center justify-between gap-2 rounded-[10px] border border-[#1F2A3E] bg-[#080B14] px-3.5 text-xs text-[#64748B] transition-colors hover:border-[#A855F7]/55 hover:bg-[#00D4FF]/10 md:flex"
+          >
+            <span className="inline-flex items-center gap-2 truncate">
+              <Search className="h-3.5 w-3.5 text-[#00D4FF]" />
+              Search pages, tools, templates...
+            </span>
+            <kbd className="shrink-0 font-mono text-[10px] text-[#94A3B8]">⌘K</kbd>
+          </button>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => navigate('guide')}
+              title="How to use Chuskify AI Studio"
+              aria-label="Open Help Guide"
+              className="hidden h-10 w-10 items-center justify-center rounded-[10px] border border-[#1F2A3E] bg-[#111827] text-[#94A3B8] hover:border-[#A855F7]/55 hover:bg-[#00D4FF]/12 hover:text-[#00D4FF] sm:inline-flex"
+            >
+              <HelpCircle className="h-4 w-4" />
+            </button>
             <button
               type="button"
               onClick={() => setChatOpen(!chatOpen)}
-              className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+              className={`inline-flex h-10 items-center gap-2 whitespace-nowrap shrink-0 rounded-[10px] border px-4 text-xs font-semibold transition-all ${
                 chatOpen
-                  ? 'border-[#D4AF37]/60 bg-[#D4AF37]/15 text-[#F2D98A]'
-                  : 'border-[#2f2f2f] bg-[#141414] text-[#D4D4D4] hover:border-[#D4AF37]/40 hover:text-white'
+                  ? 'border-transparent bg-gradient-to-r from-[#00D4FF] to-[#A855F7] text-white shadow-[0_6px_18px_-6px_rgba(0,212,255,0.28)]'
+                  : 'border-[#1F2A3E] bg-[#00D4FF]/12 text-[#00D4FF] hover:border-[#A855F7]/55 hover:bg-[#1E2B44]'
               }`}
             >
               <MessageSquare className="h-3.5 w-3.5" />
-              AI Chat
+              AI Assistant
             </button>
           </div>
         </header>
 
         {/* Scrollable Workspace + Optional Docked AI Chat */}
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          <main className="min-w-0 flex-1 overflow-y-auto px-4 py-6 lg:px-8 lg:py-7">
+          <main
+            key={page}
+            className="page-enter min-w-0 flex-1 overflow-y-auto px-4 py-6 lg:px-8 lg:py-7"
+          >
             {page === 'dashboard' && (
               <DashboardPage
                 projects={db.projects}
@@ -1275,12 +1493,34 @@ export default function App() {
               />
             )}
 
+            {page === 'brain' && (
+              <UniversalBrainPage
+                defaultLanguage={db.settings.defaultLanguage}
+                aiConfigured={aiConfigured}
+                onLaunchPromptToVideo={handleLaunchPromptToVideo}
+                onOpenDesignStudio={(initialPrompt) => {
+                  setDesignInitialPrompt(initialPrompt || '');
+                  navigate('design');
+                }}
+                onNotify={notify}
+              />
+            )}
+
+            {page === 'design' && (
+              <DesignStudioPage
+                initialPrompt={designInitialPrompt}
+                onApplyImageToScene={handleApplyImageToScene}
+                onNotify={notify}
+              />
+            )}
+
             {page === 'create' && (
               <CreateReelPage
                 settings={db.settings}
                 onGenerateIdeas={(vals) => handleGenerateIdeasBatch(6, 'daily', vals)}
                 onGenerateScript={handleGenerateScriptFromForm}
                 onAutoBuildVideo={handleAutoBuildVideo}
+                onBuildManualStory={handleBuildManualStory}
                 onLoadTemplate={handleLoadTemplate}
                 onSaveDraft={(vals) => {
                   handleCreateDraft(vals);
@@ -1785,12 +2025,12 @@ export default function App() {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`max-w-sm rounded-xl border px-4 py-2.5 text-sm shadow-xl ${
+            className={`toast-enter max-w-sm rounded-xl border px-4 py-3 text-sm font-medium shadow-[0_12px_30px_-10px_rgba(0,0,0,0.42)] ${
               t.type === 'error'
-                ? 'border-red-800/70 bg-[#1c0f0f] text-red-200'
+                ? 'border-[#F43F5E]/30 bg-[#F43F5E]/12 text-[#FB7185]'
                 : t.type === 'info'
-                ? 'border-[#333333] bg-[#171717] text-[#E5E5E5]'
-                : 'border-[#D4AF37]/40 bg-[#15130c] text-[#F2D98A]'
+                ? 'border-[#1F2A3E] bg-[#111827] text-[#F1F5F9]'
+                : 'border-[#2B3A55] bg-[#00D4FF]/12 text-[#C084FC]'
             }`}
           >
             {t.message}

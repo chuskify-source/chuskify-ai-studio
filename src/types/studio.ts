@@ -1,6 +1,8 @@
 export type NavPage =
   | 'dashboard'
+  | 'brain'
   | 'create'
+  | 'design'
   | 'idea-lab'
   | 'projects'
   | 'storyboard'
@@ -51,13 +53,44 @@ export interface SceneKeyframe {
   easing: 'linear' | 'ease-in' | 'ease-out' | 'ease-in-out';
 }
 
+export type VoiceEmotion =
+  | 'neutral'
+  | 'happy'
+  | 'sad'
+  | 'angry'
+  | 'suspense'
+  | 'fear'
+  | 'love'
+  | 'confidence'
+  | 'sarcasm'
+  | 'surprise'
+  | 'nervous'
+  | 'disappointed'
+  | 'motivation'
+  | 'calm'
+  | 'crying'
+  | 'laughter';
+
+export type VisualCategory = '2d_animation' | 'motion_graphics' | 'realistic_ai';
+
+export type VideoQualityTier = 'Draft' | 'Standard' | 'High';
+
 export type VideoStyle =
+  | '2D Cartoon Animation'
+  | '2D Anime'
+  | 'Motion Graphics'
+  | 'Whiteboard Animation'
+  | 'Flat Illustration'
+  | 'Comic Style'
+  | '2D Cinematic Storytelling'
+  | 'Paper-Cut Animation'
+  | 'Isometric 2D Animation'
+  | 'Pixel-Art Animation'
+  | 'Documentary-Style 2D Visuals'
+  | 'Educational Diagrams & Infographics'
   | 'Chuskify Animated Explainer'
   | 'Chuskify Hybrid Infographic'
   | '2D Animated Explainer'
-  | '3D Animation'
-  | 'Motion Graphics'
-  | 'Whiteboard Animation'
   | 'Cinematic Animation';
 
 export type VideoTone =
@@ -94,6 +127,12 @@ export type BackgroundPreset =
   | 'custom';
 
 export type InfographicWidget =
+  | 'indore-intro'
+  | 'brand-reveal'
+  | 'confusion-problem'
+  | 'calendar-voting'
+  | 'emotional-kitchen'
+  | 'final-ending'
   | 'security'
   | 'auth'
   | 'backend'
@@ -182,6 +221,43 @@ export interface SceneItem {
   textSize?: number; // 0.7..1.6 multiplier
   textAlign?: 'left' | 'center' | 'right';
   keyframes?: SceneKeyframe[];
+  emotion?: VoiceEmotion;
+  expressionNote?: string;
+  visualCategory?: VisualCategory;
+  deterministicNote?: string;
+}
+
+export interface QualityCheckItem {
+  id: string;
+  label: string;
+  status: 'pass' | 'warning' | 'manual';
+  detail: string;
+}
+
+export interface BrainMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  timestamp: string;
+  subject?: string;
+  intent?: 'text_answer' | 'video_request' | 'design_request';
+  confidenceLevel?: 'high' | 'medium' | 'uncertain';
+  verificationNotes?: string[];
+  keyPoints?: string[];
+  formulaOrCode?: string;
+  suggestedVisualTreatment?: string;
+  videoProposal?: {
+    title: string;
+    prompt: string;
+    genre: string;
+    emotion: VoiceEmotion;
+    style: VideoStyle;
+    duration: number;
+    aspectRatio: AspectRatio;
+    language: ProjectLanguage;
+    audience: string;
+  };
+  isError?: boolean;
 }
 
 export interface AuditLogEntry {
@@ -231,6 +307,7 @@ export interface AudioSettings {
   speed: number;
   pitch: number;
   emotion: string;
+  autoEmotionModulation?: boolean;
   voiceVolume: number;
   musicTrack: string;
   musicVolume: number;

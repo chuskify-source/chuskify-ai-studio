@@ -294,11 +294,11 @@ export function DailySeriesPage({
       {/* Header */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-medium text-[#F2D98A]">Continuous 9:16 Storytelling Series</p>
-          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-white">
+          <p className="text-xs font-medium text-[#C084FC]">Continuous 9:16 Storytelling Series</p>
+          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-[#F1F5F9]">
             Daily Animated Series Creator
           </h1>
-          <p className="mt-1 text-sm text-[#A1A1A1]">
+          <p className="mt-1 text-sm text-[#94A3B8]">
             One connected episode every day with a locked host, reusable room, previous-episode memory, and dynamic real-world Progress Board.
           </p>
         </div>
@@ -307,17 +307,17 @@ export function DailySeriesPage({
           <button
             type="button"
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#333333] bg-[#171717] px-3.5 py-2 text-xs font-medium text-white hover:border-[#D4AF37]/50"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#2B3A55] bg-[#080B14] px-3.5 py-2 text-xs font-medium text-[#F1F5F9] hover:border-[#A855F7]/55"
           >
-            <Plus className="h-3.5 w-3.5 text-[#D4AF37]" />
+            <Plus className="h-3.5 w-3.5 text-[#00D4FF]" />
             Create New Series
           </button>
           <button
             type="button"
             onClick={() => setShowHistoryModal(true)}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#333333] bg-[#171717] px-3.5 py-2 text-xs font-medium text-white hover:border-[#D4AF37]/50"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#2B3A55] bg-[#080B14] px-3.5 py-2 text-xs font-medium text-[#F1F5F9] hover:border-[#A855F7]/55"
           >
-            <History className="h-3.5 w-3.5 text-[#D4AF37]" />
+            <History className="h-3.5 w-3.5 text-[#00D4FF]" />
             View Episode History
           </button>
         </div>
@@ -325,13 +325,13 @@ export function DailySeriesPage({
 
       {/* Series Selector + Locked Identity Bar */}
       {activeSeries && (
-        <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[#262626] bg-[#141414] p-4 lg:grid-cols-12 lg:items-center">
+        <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[#1F2A3E] bg-[#080B14] p-4 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5">
-            <label className="text-xs text-[#8A8A8A]">Active Series</label>
+            <label className="text-xs text-[#94A3B8]">Active Series</label>
             <select
               value={activeSeries.id}
               onChange={(e) => setActiveSeriesId(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#2e2e2e] bg-[#0b0b0b] px-3 py-2 text-sm font-semibold text-white focus:border-[#D4AF37] focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-[#1F2A3E] bg-[#111827] px-3 py-2 text-sm font-semibold text-[#F1F5F9] focus:border-[#00D4FF] focus:outline-none"
             >
               {seriesList.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -340,19 +340,19 @@ export function DailySeriesPage({
               ))}
             </select>
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-xs text-[#C4C4C4] lg:col-span-5">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-[#CBD5E1] lg:col-span-5">
             <div>
-              <span className="text-[#7A7A7A]">Permanent Host: </span>
-              <span className="font-semibold text-[#F2D98A]">{activeSeries.hostCharacterName}</span>
+              <span className="text-[#94A3B8]">Permanent Host: </span>
+              <span className="font-semibold text-[#C084FC]">{activeSeries.hostCharacterName}</span>
             </div>
             <div>
-              <span className="text-[#7A7A7A]">Character Lock: </span>
-              <span className="text-emerald-400 font-medium">
+              <span className="text-[#94A3B8]">Character Lock: </span>
+              <span className="text-[#10B981] font-medium">
                 {activeSeries.characterLocked ? 'Locked' : 'Unlocked'}
               </span>
             </div>
             <div className="truncate">
-              <span className="text-[#7A7A7A]">Room: </span>
+              <span className="text-[#94A3B8]">Room: </span>
               <span>{activeSeries.backgroundLabel}</span>
             </div>
           </div>
@@ -360,7 +360,7 @@ export function DailySeriesPage({
             <button
               type="button"
               onClick={onOpenCharacters}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#333333] px-3 py-1.5 text-xs font-medium text-white hover:border-[#D4AF37]/50"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#2B3A55] px-3 py-1.5 text-xs font-medium text-[#F1F5F9] hover:border-[#A855F7]/55"
             >
               <UserCheck className="h-3.5 w-3.5" />
               Edit Character
@@ -371,13 +371,13 @@ export function DailySeriesPage({
 
       {/* Real Daily Progress Input + Episode Generation Controls */}
       {activeSeries && (
-        <div className="rounded-2xl border border-[#262626] bg-[#171717] p-5">
+        <div className="rounded-2xl border border-[#1F2A3E] bg-[#080B14] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="text-base font-semibold text-[#F1F5F9]">
                 Generate Today&apos;s Connected Episode (DAY {String(nextDayNum).padStart(2, '0')}/{activeSeries.totalDays})
               </h2>
-              <p className="text-xs text-[#A1A1A1]">
+              <p className="text-xs text-[#94A3B8]">
                 Share what REALLY happened today. AI connects this to the previous episode&apos;s ending without inventing numbers or fake events.
               </p>
             </div>
@@ -387,7 +387,7 @@ export function DailySeriesPage({
                 setBoardDraft(structuredClone(activeSeries.progressBoard));
                 setShowProgressModal(true);
               }}
-              className="whitespace-nowrap rounded-lg border border-[#D4AF37]/40 px-3 py-1.5 text-xs font-medium text-[#F2D98A] hover:bg-[#D4AF37]/10"
+              className="whitespace-nowrap rounded-lg border border-[#A855F7]/55 px-3 py-1.5 text-xs font-medium text-[#C084FC] hover:bg-[#00D4FF]/12"
             >
               Update Progress
             </button>
@@ -399,14 +399,14 @@ export function DailySeriesPage({
               value={progressInput}
               onChange={(e) => setProgressInput(e.target.value)}
               placeholder='Real update likho — jaise: "Aaj humne character lock aur Progress Board complete kiya, par audio sync mein ek chhota bug aaya."'
-              className="flex-1 rounded-xl border border-[#2e2e2e] bg-[#0e0e0e] px-3.5 py-2.5 text-sm text-white placeholder-[#666666] focus:border-[#D4AF37] focus:outline-none"
+              className="flex-1 rounded-xl border border-[#1F2A3E] bg-[#111827] px-3.5 py-2.5 text-sm text-[#F1F5F9] placeholder-[#64748B] focus:border-[#00D4FF] focus:outline-none"
             />
             <div className="flex shrink-0 flex-wrap items-center gap-2 lg:flex-col lg:items-stretch">
               <button
                 type="button"
                 disabled={busyGen}
                 onClick={() => runEpisodeGen(activeSeries.episodes.length === 0 ? 1 : nextDayNum)}
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-semibold text-[#050505] hover:bg-[#F2D98A] disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#00D4FF] px-4 py-2 text-xs font-semibold text-[#080B14] hover:bg-[#33DDFF] disabled:opacity-50"
               >
                 {busyGen ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
                 {activeSeries.episodes.length === 0 ? "Generate Today's Episode" : 'Generate Next Episode'}
@@ -415,7 +415,7 @@ export function DailySeriesPage({
                 type="button"
                 disabled={busyGen}
                 onClick={() => runEpisodeGen(activeEpisode?.dayNumber || 1)}
-                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#333333] px-4 py-2 text-xs font-medium text-white hover:border-[#D4AF37]/40 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#2B3A55] px-4 py-2 text-xs font-medium text-[#F1F5F9] hover:border-[#A855F7]/55 disabled:opacity-50"
               >
                 Generate Story
               </button>
@@ -423,8 +423,8 @@ export function DailySeriesPage({
           </div>
 
           {activeEpisode && (
-            <div className="mt-4 border-t border-[#242424] pt-3 text-xs text-[#A1A1A1]">
-              <span className="text-[#F2D98A] font-medium">Continuity Memory: </span>
+            <div className="mt-4 border-t border-[#1F2A3E] pt-3 text-xs text-[#94A3B8]">
+              <span className="text-[#C084FC] font-medium">Continuity Memory: </span>
               {activeEpisode.previousEpisodeSummary}
             </div>
           )}
@@ -435,12 +435,12 @@ export function DailySeriesPage({
       {activeSeries && activeEpisode && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Vertical 9:16 Live Stage */}
-          <div className="flex flex-col items-center rounded-2xl border border-[#262626] bg-[#0e0e0e] p-5 lg:col-span-5">
+          <div className="flex flex-col items-center rounded-2xl border border-[#1F2A3E] bg-[#111827] p-5 lg:col-span-5">
             <canvas
               ref={canvasRef}
               width={405}
               height={720}
-              className="h-[520px] w-auto rounded-2xl border border-[#2e2e2e] shadow-2xl"
+              className="h-[520px] w-auto rounded-2xl border border-[#1F2A3E] shadow-2xl"
             />
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               <button
@@ -454,7 +454,7 @@ export function DailySeriesPage({
                     setPlayingVoice(true);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-semibold text-[#050505] hover:bg-[#F2D98A]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#00D4FF] px-3 py-1.5 text-xs font-semibold text-[#080B14] hover:bg-[#33DDFF]"
               >
                 {playingVoice ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 {playingVoice ? 'Pause Voice Preview' : 'Play with Voice'}
@@ -470,7 +470,7 @@ export function DailySeriesPage({
                   }
                 }}
                 aria-label={muted ? 'Unmute audio' : 'Mute audio'}
-                className="rounded-lg border border-[#333333] p-1.5 text-[#F2D98A] hover:border-[#D4AF37]/50"
+                className="rounded-lg border border-[#2B3A55] p-1.5 text-[#C084FC] hover:border-[#A855F7]/55"
               >
                 {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
               </button>
@@ -482,14 +482,14 @@ export function DailySeriesPage({
                   });
                   onNotify('Refreshed all 9:16 animated scene previews.');
                 }}
-                className="rounded-lg border border-[#333333] px-3 py-1.5 text-xs font-medium text-white hover:border-[#D4AF37]/50"
+                className="rounded-lg border border-[#2B3A55] px-3 py-1.5 text-xs font-medium text-[#F1F5F9] hover:border-[#A855F7]/55"
               >
                 Generate Scene Previews
               </button>
               <button
                 type="button"
                 onClick={onOpenChat}
-                className="rounded-lg border border-[#333333] px-3 py-1.5 text-xs font-medium text-[#F2D98A] hover:border-[#D4AF37]/50"
+                className="rounded-lg border border-[#2B3A55] px-3 py-1.5 text-xs font-medium text-[#C084FC] hover:border-[#A855F7]/55"
               >
                 Edit via AI Chat
               </button>
@@ -498,11 +498,11 @@ export function DailySeriesPage({
 
           {/* Episode Script, Scenes & Approval Gate */}
           <div className="space-y-5 lg:col-span-7">
-            <div className="rounded-2xl border border-[#262626] bg-[#171717] p-5">
+            <div className="rounded-2xl border border-[#1F2A3E] bg-[#080B14] p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2 text-xs text-[#A1A1A1]">
-                    <span className="font-mono font-semibold text-[#F2D98A]">
+                  <div className="flex items-center gap-2 text-xs text-[#94A3B8]">
+                    <span className="font-mono font-semibold text-[#C084FC]">
                       DAY {String(activeEpisode.dayNumber).padStart(2, '0')}/{activeSeries.totalDays}
                     </span>
                     <span>·</span>
@@ -516,11 +516,11 @@ export function DailySeriesPage({
                     {activeEpisode.isDemoSample && (
                       <>
                         <span>·</span>
-                        <span className="text-[#F2D98A]">Sample Starter</span>
+                        <span className="text-[#C084FC]">Sample Starter</span>
                       </>
                     )}
                   </div>
-                  <h3 className="mt-1 text-lg font-semibold text-white">{activeEpisode.title}</h3>
+                  <h3 className="mt-1 text-lg font-semibold text-[#F1F5F9]">{activeEpisode.title}</h3>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -532,8 +532,8 @@ export function DailySeriesPage({
                     }}
                     className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold ${
                       activeEpisode.approvalStatus === 'approved' || activeEpisode.approvalStatus === 'rendered'
-                        ? 'border border-emerald-700/60 bg-emerald-950/40 text-emerald-300'
-                        : 'bg-[#D4AF37] text-[#050505] hover:bg-[#F2D98A]'
+                        ? 'border border-[#10B981]/30 bg-[#10B981]/12 text-[#34D399]'
+                        : 'bg-[#00D4FF] text-[#080B14] hover:bg-[#33DDFF]'
                     }`}
                   >
                     <Check className="h-3.5 w-3.5" />
@@ -549,7 +549,7 @@ export function DailySeriesPage({
                         activeEpisode.approvalStatus !== 'rendered')
                     }
                     onClick={handleGenerateVideo}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#D4AF37] px-3.5 py-2 text-xs font-semibold text-[#050505] hover:bg-[#F2D98A] disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#00D4FF] px-3.5 py-2 text-xs font-semibold text-[#080B14] hover:bg-[#33DDFF] disabled:opacity-40"
                   >
                     {busyVideo ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -566,14 +566,14 @@ export function DailySeriesPage({
 
               <div className="mt-4 space-y-2.5 text-sm">
                 <div>
-                  <span className="text-xs font-semibold text-[#F2D98A]">Conversational Hindi/Hinglish Script</span>
-                  <p className="mt-1 rounded-xl bg-[#101010] p-3 text-sm leading-relaxed text-[#EDEDED]">
+                  <span className="text-xs font-semibold text-[#C084FC]">Conversational Hindi/Hinglish Script</span>
+                  <p className="mt-1 rounded-xl bg-[#111827] p-3 text-sm leading-relaxed text-[#F1F5F9]">
                     {activeEpisode.hindiScript}
                   </p>
                 </div>
                 <div>
-                  <span className="text-xs font-semibold text-[#F2D98A]">Next Episode Teaser</span>
-                  <p className="mt-0.5 text-xs text-[#C9C9C9]">{activeEpisode.nextEpisodeTeaser}</p>
+                  <span className="text-xs font-semibold text-[#C084FC]">Next Episode Teaser</span>
+                  <p className="mt-0.5 text-xs text-[#94A3B8]">{activeEpisode.nextEpisodeTeaser}</p>
                 </div>
               </div>
             </div>
@@ -581,13 +581,13 @@ export function DailySeriesPage({
             {/* Scene Preview Cards */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-white">
+                <h3 className="text-sm font-semibold text-[#F1F5F9]">
                   Episode Scenes ({activeEpisode.scenes.length})
                 </h3>
                 <button
                   type="button"
                   onClick={handleAddScene}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#333333] px-3 py-1.5 text-xs font-medium text-white hover:border-[#D4AF37]/50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#2B3A55] px-3 py-1.5 text-xs font-medium text-[#F1F5F9] hover:border-[#A855F7]/55"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add New Scene
@@ -598,17 +598,17 @@ export function DailySeriesPage({
                 <div
                   key={scene.id}
                   onClick={() => setSelectedSceneIdx(idx)}
-                  className={`cursor-pointer rounded-2xl border bg-[#171717] p-4 transition-colors ${
+                  className={`cursor-pointer rounded-2xl border bg-[#080B14] p-4 transition-colors ${
                     selectedSceneIdx === idx
-                      ? 'border-[#D4AF37]/60'
-                      : 'border-[#262626] hover:border-[#3c3c3c]'
+                      ? 'border-[#A855F7]/55'
+                      : 'border-[#1F2A3E] hover:border-[#A855F7]/55'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-mono font-semibold text-[#F2D98A]">
+                    <span className="font-mono font-semibold text-[#C084FC]">
                       Scene {String(scene.order).padStart(2, '0')} · {scene.title}
                     </span>
-                    <span className="font-mono tabular-nums text-[#8E8E8E]">{scene.duration}s</span>
+                    <span className="font-mono tabular-nums text-[#94A3B8]">{scene.duration}s</span>
                   </div>
                   <textarea
                     rows={2}
@@ -620,13 +620,13 @@ export function DailySeriesPage({
                       );
                       updateEpisode({ scenes: nextScenes, approvalStatus: 'review' });
                     }}
-                    className="mt-2 w-full rounded-xl border border-[#2a2a2a] bg-[#0f0f0f] px-3 py-2 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                    className="mt-2 w-full rounded-xl border border-[#1F2A3E] bg-[#080B14] px-3 py-2 text-sm text-[#F1F5F9] focus:border-[#00D4FF] focus:outline-none"
                   />
-                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#A1A1A1]">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#94A3B8]">
                     <span>Expression: {scene.expression}</span>
                     <span>Gesture: {scene.gesture}</span>
                     <span>SFX: {scene.soundEffect}</span>
-                    <span className="text-[#F2D98A]">
+                    <span className="text-[#C084FC]">
                       Keywords: {scene.highlightedKeywords.join(', ')}
                     </span>
                   </div>
@@ -639,48 +639,48 @@ export function DailySeriesPage({
 
       {/* Create New Series Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true">
-          <div className="w-full max-w-lg rounded-2xl border border-[#262626] bg-[#171717] p-6">
-            <h3 className="text-lg font-semibold text-white">Create New Animated Series</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-[3px] p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-lg rounded-2xl border border-[#1F2A3E] bg-[#080B14] p-6">
+            <h3 className="text-lg font-semibold text-[#F1F5F9]">Create New Animated Series</h3>
             <div className="mt-4 space-y-4">
               <div>
-                <label className="text-xs font-medium text-[#D4D4D4]">Series Title</label>
+                <label className="text-xs font-medium text-[#CBD5E1]">Series Title</label>
                 <input
                   type="text"
                   value={draftTitle}
                   onChange={(e) => setDraftTitle(e.target.value)}
                   placeholder="e.g., 60 Days to Build My Brand"
-                  className="mt-1 w-full rounded-xl border border-[#2e2e2e] bg-[#101010] px-3 py-2 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#1F2A3E] bg-[#111827] px-3 py-2 text-sm text-[#F1F5F9] focus:border-[#00D4FF] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[#D4D4D4]">Story Premise</label>
+                <label className="text-xs font-medium text-[#CBD5E1]">Story Premise</label>
                 <textarea
                   rows={3}
                   value={draftPremise}
                   onChange={(e) => setDraftPremise(e.target.value)}
                   placeholder="What real journey will the cartoon host share each day?"
-                  className="mt-1 w-full rounded-xl border border-[#2e2e2e] bg-[#101010] px-3 py-2 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#1F2A3E] bg-[#111827] px-3 py-2 text-sm text-[#F1F5F9] focus:border-[#00D4FF] focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-medium text-[#D4D4D4]">Total Days</label>
+                  <label className="text-xs font-medium text-[#CBD5E1]">Total Days</label>
                   <input
                     type="number"
                     min={7}
                     max={365}
                     value={draftTotalDays}
                     onChange={(e) => setDraftTotalDays(Number(e.target.value) || 60)}
-                    className="mt-1 w-full rounded-xl border border-[#2e2e2e] bg-[#101010] px-3 py-2 font-mono text-sm tabular-nums text-white focus:border-[#D4AF37] focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#1F2A3E] bg-[#111827] px-3 py-2 font-mono text-sm tabular-nums text-[#F1F5F9] focus:border-[#00D4FF] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-[#D4D4D4]">Locked Host</label>
+                  <label className="text-xs font-medium text-[#CBD5E1]">Locked Host</label>
                   <select
                     value={draftHostId}
                     onChange={(e) => setDraftHostId(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#2e2e2e] bg-[#101010] px-3 py-2 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#1F2A3E] bg-[#111827] px-3 py-2 text-sm text-[#F1F5F9] focus:border-[#00D4FF] focus:outline-none"
                   >
                     {characters.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -695,14 +695,14 @@ export function DailySeriesPage({
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="rounded-lg border border-[#333333] px-4 py-2 text-sm text-[#CCCCCC]"
+                className="rounded-lg border border-[#2B3A55] px-4 py-2 text-sm text-[#CBD5E1]"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleCreateSeries}
-                className="rounded-lg bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#050505] hover:bg-[#F2D98A]"
+                className="rounded-lg bg-[#00D4FF] px-4 py-2 text-sm font-semibold text-[#080B14] hover:bg-[#33DDFF]"
               >
                 Create Series
               </button>
@@ -713,10 +713,10 @@ export function DailySeriesPage({
 
       {/* Dynamic Progress Board Modal */}
       {showProgressModal && activeSeries && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true">
-          <div className="w-full max-w-xl rounded-2xl border border-[#262626] bg-[#171717] p-6">
-            <h3 className="text-lg font-semibold text-white">Update Real Progress Board</h3>
-            <p className="mt-1 text-xs text-[#A1A1A1]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-[3px] p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-xl rounded-2xl border border-[#1F2A3E] bg-[#080B14] p-6">
+            <h3 className="text-lg font-semibold text-[#F1F5F9]">Update Real Progress Board</h3>
+            <p className="mt-1 text-xs text-[#94A3B8]">
               Only enter verified real metrics or milestones. This board appears inside the studio room behind your host.
             </p>
             <div className="mt-4 space-y-2.5">
@@ -728,7 +728,7 @@ export function DailySeriesPage({
                       setBoardDraft(boardDraft.map((r, idx) => (idx === i ? { ...r, label: e.target.value } : r)))
                     }
                     placeholder="Metric label"
-                    className="col-span-5 rounded-lg border border-[#2e2e2e] bg-[#101010] px-2.5 py-2 text-xs text-white"
+                    className="col-span-5 rounded-lg border border-[#1F2A3E] bg-[#111827] px-2.5 py-2 text-xs text-[#F1F5F9]"
                   />
                   <input
                     value={row.current}
@@ -736,7 +736,7 @@ export function DailySeriesPage({
                       setBoardDraft(boardDraft.map((r, idx) => (idx === i ? { ...r, current: e.target.value } : r)))
                     }
                     placeholder="Current"
-                    className="col-span-3 rounded-lg border border-[#2e2e2e] bg-[#101010] px-2.5 py-2 font-mono text-xs text-white"
+                    className="col-span-3 rounded-lg border border-[#1F2A3E] bg-[#111827] px-2.5 py-2 font-mono text-xs text-[#F1F5F9]"
                   />
                   <input
                     value={row.target}
@@ -744,12 +744,12 @@ export function DailySeriesPage({
                       setBoardDraft(boardDraft.map((r, idx) => (idx === i ? { ...r, target: e.target.value } : r)))
                     }
                     placeholder="Target"
-                    className="col-span-3 rounded-lg border border-[#2e2e2e] bg-[#101010] px-2.5 py-2 font-mono text-xs text-white"
+                    className="col-span-3 rounded-lg border border-[#1F2A3E] bg-[#111827] px-2.5 py-2 font-mono text-xs text-[#F1F5F9]"
                   />
                   <button
                     type="button"
                     onClick={() => setBoardDraft(boardDraft.filter((_, idx) => idx !== i))}
-                    className="col-span-1 flex items-center justify-center rounded-lg border border-[#2e2e2e] text-[#A1A1A1] hover:text-red-400"
+                    className="col-span-1 flex items-center justify-center rounded-lg border border-[#1F2A3E] text-[#94A3B8] hover:text-[#FB7185]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -763,7 +763,7 @@ export function DailySeriesPage({
                     { id: `pb-${Date.now()}`, label: '', current: '', target: '' },
                   ])
                 }
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#F2D98A]"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#C084FC]"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Row
               </button>
@@ -772,7 +772,7 @@ export function DailySeriesPage({
               <button
                 type="button"
                 onClick={() => setShowProgressModal(false)}
-                className="rounded-lg border border-[#333333] px-4 py-2 text-sm text-[#CCCCCC]"
+                className="rounded-lg border border-[#2B3A55] px-4 py-2 text-sm text-[#CBD5E1]"
               >
                 Cancel
               </button>
@@ -792,7 +792,7 @@ export function DailySeriesPage({
                   setShowProgressModal(false);
                   onNotify('Progress Board updated with real values.');
                 }}
-                className="rounded-lg bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#050505]"
+                className="rounded-lg bg-[#00D4FF] px-4 py-2 text-sm font-semibold text-[#080B14]"
               >
                 Save Progress Board
               </button>
@@ -803,33 +803,33 @@ export function DailySeriesPage({
 
       {/* Episode History Modal */}
       {showHistoryModal && activeSeries && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true">
-          <div className="w-full max-w-xl rounded-2xl border border-[#262626] bg-[#171717] p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-[3px] p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-xl rounded-2xl border border-[#1F2A3E] bg-[#080B14] p-6">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-white">Episode History · {activeSeries.title}</h3>
+              <h3 className="text-lg font-semibold text-[#F1F5F9]">Episode History · {activeSeries.title}</h3>
               <button
                 type="button"
                 onClick={() => setShowHistoryModal(false)}
-                className="text-sm text-[#A1A1A1] hover:text-white"
+                className="text-sm text-[#94A3B8] hover:text-[#F1F5F9]"
               >
                 Close
               </button>
             </div>
             <div className="mt-4 max-h-96 space-y-2.5 overflow-y-auto">
               {activeSeries.episodes.length === 0 ? (
-                <p className="text-sm text-[#A1A1A1]">No episodes yet. Enter today&apos;s real progress update to create DAY 01.</p>
+                <p className="text-sm text-[#94A3B8]">No episodes yet. Enter today&apos;s real progress update to create DAY 01.</p>
               ) : (
                 activeSeries.episodes.map((ep) => (
                   <div
                     key={ep.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-[#262626] bg-[#111111] p-3.5"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-[#1F2A3E] bg-[#111827] p-3.5"
                   >
                     <div className="min-w-0">
-                      <p className="font-mono text-xs text-[#F2D98A]">
+                      <p className="font-mono text-xs text-[#C084FC]">
                         DAY {String(ep.dayNumber).padStart(2, '0')}/{activeSeries.totalDays} · {ep.approvalStatus}
                       </p>
-                      <p className="truncate text-sm font-semibold text-white">{ep.title}</p>
-                      <p className="truncate text-xs text-[#8E8E8E]">{ep.userProgressUpdate}</p>
+                      <p className="truncate text-sm font-semibold text-[#F1F5F9]">{ep.title}</p>
+                      <p className="truncate text-xs text-[#94A3B8]">{ep.userProgressUpdate}</p>
                     </div>
                     <button
                       type="button"
@@ -837,7 +837,7 @@ export function DailySeriesPage({
                         setSelectedEpisodeId(ep.id);
                         setShowHistoryModal(false);
                       }}
-                      className="whitespace-nowrap rounded-lg border border-[#333333] px-3 py-1.5 text-xs text-white hover:border-[#D4AF37]/50"
+                      className="whitespace-nowrap rounded-lg border border-[#2B3A55] px-3 py-1.5 text-xs text-[#F1F5F9] hover:border-[#A855F7]/55"
                     >
                       Open
                     </button>

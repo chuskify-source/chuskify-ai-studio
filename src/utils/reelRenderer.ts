@@ -8,6 +8,7 @@ import type {
   VideoFrameStyle,
 } from '../types/studio';
 import { drawAnimatedCartoonStage, resolveSceneWidget } from './cartoonScenes';
+import { getSceneSpokenText } from './manualStoryParser';
 
 export function getCanvasDimensions(ratio: AspectRatio, scale: 'preview' | 'export' = 'preview') {
   if (scale === 'export') {
@@ -219,8 +220,17 @@ export function drawChuskifySceneFrame(
   const kf = interpolateKeyframes(scene, clamped);
   const frameStyle = options?.frameStyleOverride ?? scene.frameStyle ?? 'clean';
 
+  const hasCustomFilter =
+    fx.brightness !== 100 ||
+    fx.contrast !== 100 ||
+    fx.saturation !== 100 ||
+    fx.blur !== 0 ||
+    fx.sepia !== 0;
+
   ctx.save();
-  ctx.filter = `brightness(${fx.brightness}%) contrast(${fx.contrast}%) saturate(${fx.saturation}%) blur(${fx.blur}px) sepia(${fx.sepia}%)`;
+  if (hasCustomFilter) {
+    ctx.filter = `brightness(${fx.brightness}%) contrast(${fx.contrast}%) saturate(${fx.saturation}%) blur(${fx.blur}px) sepia(${fx.sepia}%)`;
+  }
 
   // 1. Scene background (distinct per scene, never identical flat frame!)
   if (scene.backgroundPreset === 'custom' && scene.customBgColor) {
@@ -234,21 +244,33 @@ export function drawChuskifySceneFrame(
     ctx.fillRect(0, 0, width, height);
   }
 
-  // Animated blueprint grid
-  const gridSize = Math.max(22, Math.round(width / 15));
-  const offset = (clamped * gridSize * 0.85) % gridSize;
-  ctx.strokeStyle = pal.grid;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let x = -gridSize + offset; x < width + gridSize; x += gridSize) {
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, height);
+  // Subtle animated blueprint grid (skip heavy grid on custom full-bleed 2D story scenes)
+  const resolvedPreviewWidget = resolveSceneWidget(scene.infographicWidget, scene.title, scene.order);
+  const isFull2DStory =
+    !scene.customImageUrl &&
+    (resolvedPreviewWidget === 'indore-intro' ||
+      resolvedPreviewWidget === 'brand-reveal' ||
+      resolvedPreviewWidget === 'confusion-problem' ||
+      resolvedPreviewWidget === 'calendar-voting' ||
+      resolvedPreviewWidget === 'emotional-kitchen' ||
+      resolvedPreviewWidget === 'final-ending');
+
+  if (!isFull2DStory) {
+    const gridSize = Math.max(22, Math.round(width / 15));
+    const offset = (clamped * gridSize * 0.85) % gridSize;
+    ctx.strokeStyle = pal.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = -gridSize + offset; x < width + gridSize; x += gridSize) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+    }
+    for (let y = -gridSize + offset; y < height + gridSize; y += gridSize) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+    }
+    ctx.stroke();
   }
-  for (let y = -gridSize + offset; y < height + gridSize; y += gridSize) {
-    ctx.moveTo(0, y);
-    ctx.lineTo(width, y);
-  }
-  ctx.stroke();
 
   // Ambient accent spotlight matching scene palette color
   const glow = ctx.createRadialGradient(
@@ -299,11 +321,11 @@ export function drawChuskifySceneFrame(
   });
   ctx.restore();
 
-  // Center stage artwork area
-  const artTop = Math.round(height * (width > height ? 0.28 : 0.22));
-  const artHeight = Math.round(height * (width > height ? 0.44 : 0.47));
+  // Generous center stage artwork area for vivid 2D cartoon storytelling
+  const artTop = Math.round(height * (width > height ? 0.26 : 0.19));
+  const artHeight = Math.round(height * (width > height ? 0.48 : 0.54));
   const artWidth = width - pad * 2;
-  const radius = 14;
+  const radius = 16;
 
   ctx.save();
   ctx.beginPath();
@@ -379,6 +401,9 @@ export function drawChuskifySceneFrame(
       clamped,
       sceneOrder: scene.order,
       mascotEnabled: scene.mascotEnabled !== false && !scene.useRealMascotPhoto,
+      emotion: scene.emotion,
+      mascotSide: scene.mascotSide,
+      isSpeaking: clamped < 0.96,
     });
   } else if (charImg && charImg.complete && charImg.naturalWidth > 0 && !scene.useRealMascotPhoto) {
     const ir = charImg.naturalWidth / charImg.naturalHeight;
@@ -514,7 +539,7 @@ export function drawChuskifySceneFrame(
     ctx.font = `600 ${Math.max(10, Math.round(width * 0.023))}px "JetBrains Mono", monospace`;
     ctx.fillText(`> ${(scene.characterName || 'HOST').toUpperCase()}`, pad + 26, dotY + 3.5);
 
-    const fullText = customSubtitleText || scene.dialogue || scene.voiceover || scene.title;
+    const fullText = customSubtitleText || getSceneSpokenText(scene);
     const revealedChars = Math.max(4, Math.floor(fullText.length * Math.min(1, clamped * 1.45 + 0.15)));
     const shownText = fullText.slice(0, revealedChars);
     const fontSize = Math.max(11, Math.round(width * (width > height ? 0.024 : 0.033) * (scene.textSize ?? 1)));
@@ -532,28 +557,46 @@ export function drawChuskifySceneFrame(
   ctx.restore();
 }
 
+const globalImageCache = new Map<string, HTMLImageElement>();
+const inflightImageLoads = new Map<string, Promise<void>>();
+
+export function getGlobalImageCache(): Map<string, HTMLImageElement> {
+  return globalImageCache;
+}
+
 export function preloadSceneImages(scenes: SceneItem[]): Promise<Map<string, HTMLImageElement>> {
-  const cache = new Map<string, HTMLImageElement>();
   const urlSet = new Set<string>();
   for (const s of scenes) {
-    if (s.previewImageUrl) urlSet.add(s.previewImageUrl);
+    if (s.previewImageUrl && (s.useRealMascotPhoto || !s.infographicWidget)) urlSet.add(s.previewImageUrl);
     if (s.customImageUrl) urlSet.add(s.customImageUrl);
   }
-  return Promise.all(
-    Array.from(urlSet).map(
-      (url) =>
-        new Promise<void>((resolve) => {
-          const img = new Image();
-          img.crossOrigin = 'anonymous';
-          img.onload = () => {
-            cache.set(url, img);
-            resolve();
-          };
-          img.onerror = () => resolve();
-          img.src = url;
-        })
-    )
-  ).then(() => cache);
+  const tasks: Promise<void>[] = [];
+  for (const url of urlSet) {
+    if (globalImageCache.has(url)) continue;
+    const existing = inflightImageLoads.get(url);
+    if (existing) {
+      tasks.push(existing);
+      continue;
+    }
+    const p = new Promise<void>((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.decoding = 'async';
+      img.onload = () => {
+        globalImageCache.set(url, img);
+        inflightImageLoads.delete(url);
+        resolve();
+      };
+      img.onerror = () => {
+        inflightImageLoads.delete(url);
+        resolve();
+      };
+      img.src = url;
+    });
+    inflightImageLoads.set(url, p);
+    tasks.push(p);
+  }
+  return tasks.length === 0 ? Promise.resolve(globalImageCache) : Promise.all(tasks).then(() => globalImageCache);
 }
 
 export function buildSrtContent(project: ReelProject): string {
@@ -571,7 +614,7 @@ export function buildSrtContent(project: ReelProject): string {
       const start = cursor;
       const end = cursor + dur;
       cursor = end;
-      const cue = project.subtitles.find((c) => c.sceneId === scene.id)?.text || scene.dialogue || scene.voiceover;
+      const cue = project.subtitles.find((c) => c.sceneId === scene.id)?.text || getSceneSpokenText(scene);
       return `${idx + 1}\n${formatTime(start)} --> ${formatTime(end)}\n${cue}\n`;
     })
     .join('\n');

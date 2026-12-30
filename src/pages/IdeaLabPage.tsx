@@ -60,24 +60,24 @@ export function IdeaLabPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">AI Idea Lab</h1>
-          <p className="mt-1 text-sm text-[#A1A1A1]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#F1F5F9]">AI Idea Lab</h1>
+          <p className="mt-1 text-sm text-[#94A3B8]">
             Autonomous concept generator shaped by your brand identity, content pillars, and past project history.
           </p>
         </div>
         <button
           type="button"
           onClick={onSaveAllIdeas}
-          className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border border-[#333333] bg-[#171717] px-4 py-2 text-sm font-medium text-white transition-colors hover:border-[#D4AF37]/50 hover:text-[#F2D98A]"
+          className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border border-[#2B3A55] bg-[#080B14] px-4 py-2 text-sm font-medium text-[#F1F5F9] transition-colors hover:border-[#A855F7]/55 hover:text-[#C084FC]"
         >
-          <BookmarkCheck className="h-4 w-4 text-[#D4AF37]" />
+          <BookmarkCheck className="h-4 w-4 text-[#00D4FF]" />
           Save All Ideas
         </button>
       </div>
 
       {/* Honest Trend Source Notice */}
-      <div className="flex items-start gap-3 rounded-xl border border-[#262626] bg-[#121212] px-4 py-3 text-xs leading-relaxed text-[#A1A1A1]">
-        <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
+      <div className="flex items-start gap-3 rounded-xl border border-[#1F2A3E] bg-[#111827] px-4 py-3 text-xs leading-relaxed text-[#94A3B8]">
+        <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#00D4FF]" />
         <p>
           {aiConfigured
             ? 'Live AI generation is active using your studio brand profile and project library. External social-analytics and live trend feeds are not connected yet, so trend concepts are clearly marked as AI-synthesized rather than fabricated live statistics.'
@@ -95,8 +95,8 @@ export function IdeaLabPage({
             onClick={() => runBatch(btn.key, btn.count, btn.category)}
             className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-50 ${
               btn.primary
-                ? 'bg-[#D4AF37] text-[#050505] hover:bg-[#F2D98A]'
-                : 'border border-[#2e2e2e] bg-[#171717] text-[#E5E5E5] hover:border-[#D4AF37]/40 hover:text-[#F2D98A]'
+                ? 'bg-[#00D4FF] text-[#080B14] hover:bg-[#33DDFF]'
+                : 'border border-[#1F2A3E] bg-[#080B14] text-[#F1F5F9] hover:border-[#A855F7]/55 hover:text-[#C084FC]'
             }`}
           >
             {loadingCategory === btn.key ? (
@@ -112,7 +112,7 @@ export function IdeaLabPage({
       </div>
 
       {/* Filter Segmented Control */}
-      <div className="flex gap-1 overflow-x-auto rounded-xl border border-[#222222] bg-[#101010] p-1">
+      <div className="flex gap-1 overflow-x-auto rounded-xl border border-[#1F2A3E] bg-[#111827] p-1">
         {(
           [
             ['all', 'All Ideas'],
@@ -130,8 +130,8 @@ export function IdeaLabPage({
             onClick={() => setFilter(val)}
             className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
               filter === val
-                ? 'bg-[#222222] text-[#F2D98A]'
-                : 'text-[#A1A1A1] hover:text-white'
+                ? 'bg-[#00D4FF]/12 text-[#C084FC]'
+                : 'text-[#94A3B8] hover:text-[#F1F5F9]'
             }`}
           >
             {label}
@@ -141,9 +141,9 @@ export function IdeaLabPage({
 
       {/* Idea Grid */}
       {visibleIdeas.length === 0 ? (
-        <div className="rounded-2xl border border-[#262626] bg-[#171717] p-10 text-center">
-          <p className="text-sm font-medium text-white">No ideas match this filter yet.</p>
-          <p className="mt-1 text-xs text-[#A1A1A1]">
+        <div className="rounded-2xl border border-[#1F2A3E] bg-[#080B14] p-10 text-center">
+          <p className="text-sm font-medium text-[#F1F5F9]">No ideas match this filter yet.</p>
+          <p className="mt-1 text-xs text-[#94A3B8]">
             Click any generation button above to brainstorm fresh concepts tailored to Chuskify AI Studio.
           </p>
         </div>
@@ -152,10 +152,10 @@ export function IdeaLabPage({
           {visibleIdeas.map((idea) => (
             <article
               key={idea.id}
-              className="flex flex-col rounded-2xl border border-[#262626] bg-[#171717] p-5"
+              className="flex flex-col rounded-2xl border border-[#1F2A3E] bg-[#080B14] p-5"
             >
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#A1A1A1]">
-                <span className="capitalize text-[#F2D98A]">{idea.category}</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#94A3B8]">
+                <span className="capitalize text-[#C084FC]">{idea.category}</span>
                 <span aria-hidden="true">·</span>
                 <span className="tabular-nums">{idea.duration}s</span>
                 <span aria-hidden="true">·</span>
@@ -164,21 +164,21 @@ export function IdeaLabPage({
                 <span>{idea.language}</span>
               </div>
 
-              <h3 className="mt-2 text-lg font-semibold text-white">{idea.title}</h3>
-              <p className="mt-2 text-sm font-medium italic text-[#F2D98A]">“{idea.hook}”</p>
-              <p className="mt-2 text-sm leading-relaxed text-[#CCCCCC]">{idea.concept}</p>
+              <h3 className="mt-2 text-lg font-semibold text-[#F1F5F9]">{idea.title}</h3>
+              <p className="mt-2 text-sm font-medium italic text-[#C084FC]">“{idea.hook}”</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#CBD5E1]">{idea.concept}</p>
 
-              <dl className="mt-4 space-y-1.5 border-t border-[#242424] pt-3.5 text-xs">
+              <dl className="mt-4 space-y-1.5 border-t border-[#1F2A3E] pt-3.5 text-xs">
                 <div className="flex gap-2">
-                  <dt className="w-28 shrink-0 text-[#7A7A7A]">Audience</dt>
-                  <dd className="text-[#C4C4C4]">{idea.targetAudience}</dd>
+                  <dt className="w-28 shrink-0 text-[#94A3B8]">Audience</dt>
+                  <dd className="text-[#CBD5E1]">{idea.targetAudience}</dd>
                 </div>
                 <div className="flex gap-2">
-                  <dt className="w-28 shrink-0 text-[#7A7A7A]">Why this idea</dt>
-                  <dd className="text-[#C4C4C4]">{idea.reason}</dd>
+                  <dt className="w-28 shrink-0 text-[#94A3B8]">Why this idea</dt>
+                  <dd className="text-[#CBD5E1]">{idea.reason}</dd>
                 </div>
                 <div className="flex gap-2">
-                  <dt className="w-28 shrink-0 text-[#7A7A7A]">Source / Date</dt>
+                  <dt className="w-28 shrink-0 text-[#94A3B8]">Source / Date</dt>
                   <dd className="tabular-nums text-[#8F8F8F]">
                     {idea.sourceNote} · {new Date(idea.createdAt).toLocaleDateString()}
                   </dd>
@@ -189,7 +189,7 @@ export function IdeaLabPage({
                 <button
                   type="button"
                   onClick={() => onGenerateScriptFromIdea(idea)}
-                  className="flex-1 whitespace-nowrap rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-semibold text-[#050505] transition-colors hover:bg-[#F2D98A]"
+                  className="flex-1 whitespace-nowrap rounded-lg bg-[#00D4FF] px-4 py-2 text-xs font-semibold text-[#080B14] transition-colors hover:bg-[#33DDFF]"
                 >
                   Generate Script
                 </button>
@@ -198,8 +198,8 @@ export function IdeaLabPage({
                   onClick={() => onToggleSaveIdea(idea.id)}
                   className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
                     idea.saved
-                      ? 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#F2D98A]'
-                      : 'border-[#2e2e2e] text-[#CCCCCC] hover:text-white'
+                      ? 'border-[#A855F7]/55 bg-[#00D4FF]/12 text-[#C084FC]'
+                      : 'border-[#1F2A3E] text-[#CBD5E1] hover:text-[#F1F5F9]'
                   }`}
                 >
                   <Bookmark className="h-3.5 w-3.5" />
@@ -208,7 +208,7 @@ export function IdeaLabPage({
                 <button
                   type="button"
                   onClick={() => onRejectIdea(idea.id)}
-                  className="whitespace-nowrap shrink-0 rounded-lg border border-[#2e2e2e] px-3 py-2 text-xs font-medium text-[#A1A1A1] transition-colors hover:border-red-900/60 hover:text-red-400"
+                  className="whitespace-nowrap shrink-0 rounded-lg border border-[#1F2A3E] px-3 py-2 text-xs font-medium text-[#94A3B8] transition-colors hover:border-[#F43F5E]/35 hover:text-[#FB7185]"
                 >
                   Dismiss
                 </button>

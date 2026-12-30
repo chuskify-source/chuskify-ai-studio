@@ -56,36 +56,36 @@ export function VoiceLibraryPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-white">Voice &amp; Audio Studio</h1>
-        <p className="mt-1 text-sm text-[#A1A1A1]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#F1F5F9]">Voice &amp; Audio Studio</h1>
+        <p className="mt-1 text-sm text-[#94A3B8]">
           Preview Hindi, English, and Hinglish voices using live browser synthesis while your external Neural TTS adapter is optional.
         </p>
       </div>
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex gap-1 rounded-xl border border-[#222222] bg-[#101010] p-1">
+        <div className="flex gap-1 rounded-xl border border-[#1F2A3E] bg-[#111827] p-1">
           {(['All', 'Hinglish', 'Hindi', 'English'] as const).map((l) => (
             <button
               key={l}
               type="button"
               onClick={() => setLangFilter(l)}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
-                langFilter === l ? 'bg-[#222222] text-[#F2D98A]' : 'text-[#A1A1A1] hover:text-white'
+                langFilter === l ? 'bg-[#00D4FF]/12 text-[#C084FC]' : 'text-[#94A3B8] hover:text-[#F1F5F9]'
               }`}
             >
               {l}
             </button>
           ))}
         </div>
-        <div className="flex gap-1 rounded-xl border border-[#222222] bg-[#101010] p-1">
+        <div className="flex gap-1 rounded-xl border border-[#1F2A3E] bg-[#111827] p-1">
           {(['All', 'Male', 'Female'] as const).map((g) => (
             <button
               key={g}
               type="button"
               onClick={() => setGenderFilter(g)}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
-                genderFilter === g ? 'bg-[#222222] text-[#F2D98A]' : 'text-[#A1A1A1] hover:text-white'
+                genderFilter === g ? 'bg-[#00D4FF]/12 text-[#C084FC]' : 'text-[#94A3B8] hover:text-[#F1F5F9]'
               }`}
             >
               {g}
@@ -103,28 +103,28 @@ export function VoiceLibraryPage({
             return (
               <div
                 key={voice.id}
-                className={`flex flex-col rounded-2xl border bg-[#171717] p-5 transition-colors ${
-                  isSelected ? 'border-[#D4AF37]/60' : 'border-[#262626]'
+                className={`flex flex-col rounded-2xl border bg-[#080B14] p-5 transition-colors ${
+                  isSelected ? 'border-[#A855F7]/55' : 'border-[#1F2A3E]'
                 }`}
               >
-                <div className="flex items-center justify-between text-xs text-[#A1A1A1]">
+                <div className="flex items-center justify-between text-xs text-[#94A3B8]">
                   <span>
                     {voice.language} · {voice.gender} · {voice.emotion}
                   </span>
-                  {isSelected && <span className="font-medium text-[#F2D98A]">Active</span>}
+                  {isSelected && <span className="font-medium text-[#C084FC]">Active</span>}
                 </div>
-                <h3 className="mt-1.5 text-base font-semibold text-white">{voice.name}</h3>
-                <p className="mt-1 text-xs text-[#A1A1A1]">{voice.style}</p>
-                <p className="mt-3 rounded-xl bg-[#101010] px-3 py-2 text-xs italic leading-relaxed text-[#D8D8D8]">
+                <h3 className="mt-1.5 text-base font-semibold text-[#F1F5F9]">{voice.name}</h3>
+                <p className="mt-1 text-xs text-[#94A3B8]">{voice.style}</p>
+                <p className="mt-3 rounded-xl bg-[#111827] px-3 py-2 text-xs italic leading-relaxed text-[#CBD5E1]">
                   “{voice.sampleLine}”
                 </p>
                 <div className="mt-auto flex items-center gap-2 pt-4">
                   <button
                     type="button"
                     onClick={() => (isSpeaking ? stopPreview() : previewVoice(voice))}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#333333] px-3 py-1.5 text-xs font-medium text-white hover:border-[#D4AF37]/50"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#2B3A55] px-3 py-1.5 text-xs font-medium text-[#F1F5F9] hover:border-[#A855F7]/55"
                   >
-                    {isSpeaking ? <Square className="h-3.5 w-3.5 text-[#D4AF37]" /> : <Play className="h-3.5 w-3.5 text-[#D4AF37]" />}
+                    {isSpeaking ? <Square className="h-3.5 w-3.5 text-[#00D4FF]" /> : <Play className="h-3.5 w-3.5 text-[#00D4FF]" />}
                     {isSpeaking ? 'Stop' : 'Preview Voice'}
                   </button>
                   <button
@@ -146,8 +146,8 @@ export function VoiceLibraryPage({
                     }}
                     className={`ml-auto inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                       isSelected
-                        ? 'bg-[#D4AF37]/15 text-[#F2D98A]'
-                        : 'bg-[#D4AF37] text-[#050505] hover:bg-[#F2D98A]'
+                        ? 'bg-[#00D4FF]/12 text-[#C084FC]'
+                        : 'bg-[#00D4FF] text-[#080B14] hover:bg-[#33DDFF]'
                     }`}
                   >
                     {isSelected && <Check className="h-3.5 w-3.5" />}
@@ -160,13 +160,13 @@ export function VoiceLibraryPage({
         </div>
 
         {/* Active Project Audio Controls */}
-        <div className="space-y-5 rounded-2xl border border-[#262626] bg-[#171717] p-5">
+        <div className="space-y-5 rounded-2xl border border-[#1F2A3E] bg-[#080B14] p-5">
           <div>
-            <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Volume2 className="h-4 w-4 text-[#D4AF37]" />
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#F1F5F9]">
+              <Volume2 className="h-4 w-4 text-[#00D4FF]" />
               Active Project Audio
             </div>
-            <p className="mt-1 text-xs text-[#A1A1A1]">
+            <p className="mt-1 text-xs text-[#94A3B8]">
               {project ? project.name : 'Select a project to adjust voice & music'}
             </p>
           </div>
@@ -174,7 +174,7 @@ export function VoiceLibraryPage({
           {project && audio && (
             <>
               <div>
-                <div className="flex justify-between text-xs text-[#C4C4C4]">
+                <div className="flex justify-between text-xs text-[#CBD5E1]">
                   <span>Voice Speed</span>
                   <span className="font-mono tabular-nums">{audio.speed.toFixed(2)}x</span>
                 </div>
@@ -185,12 +185,12 @@ export function VoiceLibraryPage({
                   step={0.05}
                   value={audio.speed}
                   onChange={(e) => onUpdateAudio({ ...audio, speed: Number(e.target.value) })}
-                  className="mt-1.5 w-full accent-[#D4AF37]"
+                  className="mt-1.5 w-full accent-[#00D4FF]"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-xs text-[#C4C4C4]">
+                <div className="flex justify-between text-xs text-[#CBD5E1]">
                   <span>Pitch</span>
                   <span className="font-mono tabular-nums">{audio.pitch.toFixed(2)}</span>
                 </div>
@@ -201,19 +201,19 @@ export function VoiceLibraryPage({
                   step={0.05}
                   value={audio.pitch}
                   onChange={(e) => onUpdateAudio({ ...audio, pitch: Number(e.target.value) })}
-                  className="mt-1.5 w-full accent-[#D4AF37]"
+                  className="mt-1.5 w-full accent-[#00D4FF]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-[#D4D4D4]">
-                  <Music className="mr-1 inline h-3.5 w-3.5 text-[#D4AF37]" />
+                <label className="text-xs font-medium text-[#CBD5E1]">
+                  <Music className="mr-1 inline h-3.5 w-3.5 text-[#00D4FF]" />
                   Background Music (Licensed / Built-in)
                 </label>
                 <select
                   value={audio.musicTrack}
                   onChange={(e) => onUpdateAudio({ ...audio, musicTrack: e.target.value })}
-                  className="mt-1.5 w-full rounded-xl border border-[#2e2e2e] bg-[#101010] px-3 py-2 text-xs text-white focus:border-[#D4AF37] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#1F2A3E] bg-[#111827] px-3 py-2 text-xs text-[#F1F5F9] focus:border-[#00D4FF] focus:outline-none"
                 >
                   {musicTracks.map((t) => (
                     <option key={t} value={t}>
@@ -224,7 +224,7 @@ export function VoiceLibraryPage({
               </div>
 
               <div>
-                <div className="flex justify-between text-xs text-[#C4C4C4]">
+                <div className="flex justify-between text-xs text-[#CBD5E1]">
                   <span>Music Volume</span>
                   <span className="font-mono tabular-nums">{Math.round(audio.musicVolume * 100)}%</span>
                 </div>
@@ -235,21 +235,21 @@ export function VoiceLibraryPage({
                   step={0.05}
                   value={audio.musicVolume}
                   onChange={(e) => onUpdateAudio({ ...audio, musicVolume: Number(e.target.value) })}
-                  className="mt-1.5 w-full accent-[#D4AF37]"
+                  className="mt-1.5 w-full accent-[#00D4FF]"
                 />
               </div>
 
-              <label className="flex items-center justify-between text-xs text-[#D4D4D4]">
+              <label className="flex items-center justify-between text-xs text-[#CBD5E1]">
                 <span>Enable Sound Effects Cues</span>
                 <input
                   type="checkbox"
                   checked={audio.sfxEnabled}
                   onChange={(e) => onUpdateAudio({ ...audio, sfxEnabled: e.target.checked })}
-                  className="accent-[#D4AF37]"
+                  className="accent-[#00D4FF]"
                 />
               </label>
 
-              <div className="border-t border-[#242424] pt-4">
+              <div className="border-t border-[#1F2A3E] pt-4">
                 <input
                   ref={fileRef}
                   type="file"
@@ -266,7 +266,7 @@ export function VoiceLibraryPage({
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#333333] px-3 py-2 text-xs font-medium text-white hover:border-[#D4AF37]/50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#2B3A55] px-3 py-2 text-xs font-medium text-[#F1F5F9] hover:border-[#A855F7]/55"
                   >
                     <Upload className="h-3.5 w-3.5" />
                     Upload Audio
@@ -275,7 +275,7 @@ export function VoiceLibraryPage({
                     <button
                       type="button"
                       onClick={() => onUpdateAudio({ ...audio, customAudioName: undefined })}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#333333] px-3 py-2 text-xs text-red-300 hover:border-red-900/60"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#2B3A55] px-3 py-2 text-xs text-[#FB7185] hover:border-[#F43F5E]/35"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Remove Audio
@@ -283,7 +283,7 @@ export function VoiceLibraryPage({
                   )}
                 </div>
                 {audio.customAudioName && (
-                  <p className="mt-2 truncate text-xs text-[#F2D98A]">Attached: {audio.customAudioName}</p>
+                  <p className="mt-2 truncate text-xs text-[#C084FC]">Attached: {audio.customAudioName}</p>
                 )}
               </div>
             </>

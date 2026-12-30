@@ -295,6 +295,69 @@ export const studioApi = {
     return handleJson(res);
   },
 
+  async askUniversalBrain(params: {
+    question: string;
+    subject?: string;
+    language?: ProjectLanguage;
+    history?: Array<{ role: 'user' | 'assistant'; text: string }>;
+  }): Promise<{
+    answer: string;
+    intent: 'text_answer' | 'video_request' | 'design_request';
+    subject: string;
+    confidenceLevel: 'high' | 'medium' | 'uncertain';
+    verificationNotes: string[];
+    keyPoints: string[];
+    formulaOrCode: string;
+    suggestedVisualTreatment: string;
+    videoProposal?: import('../types/studio').BrainMessage['videoProposal'];
+  }> {
+    const res = await fetch('/api/ai/brain', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    });
+    return handleJson(res);
+  },
+
+  async generatePromptToVideo(params: {
+    prompt: string;
+    language?: ProjectLanguage;
+    duration?: number;
+    aspectRatio?: import('../types/studio').AspectRatio;
+    style?: import('../types/studio').VideoStyle;
+    visualCategory?: import('../types/studio').VisualCategory;
+    audience?: string;
+    voiceGender?: 'Male' | 'Female';
+  }): Promise<{
+    blueprint: {
+      title: string;
+      genre: string;
+      tone: string;
+      style: import('../types/studio').VideoStyle;
+      visualCategory: import('../types/studio').VisualCategory;
+      script: ScriptSection;
+      scenes: SceneItem[];
+      suggestedCharacters: Array<{
+        name: string;
+        role: string;
+        appearanceDescription: string;
+        clothing: string;
+        colors: string;
+        facialFeatures: string;
+        accentColor: string;
+      }>;
+      qualityChecks: import('../types/studio').QualityCheckItem[];
+    };
+    duration: number;
+  }> {
+    const res = await fetch('/api/ai/prompt-to-video', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    });
+    return handleJson(res);
+  },
+
   async getSecurityAudit(): Promise<{
     entries: Array<{
       id: string;

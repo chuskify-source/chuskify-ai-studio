@@ -1,4 +1,6 @@
+import { EMOTION_PROFILES } from '../data/editorPresets';
 import { studioApi } from '../services/studioApi';
+import type { VoiceEmotion } from '../types/studio';
 
 export type VoiceEngineMode = 'fast' | 'auto' | 'gemini-tts' | 'browser-tts';
 
@@ -11,6 +13,7 @@ export interface SpeakOptions {
   pitch?: number;
   volume?: number;
   style?: string;
+  emotion?: VoiceEmotion;
   mode?: VoiceEngineMode;
   onLoading?: (loading: boolean) => void;
   onEngineUsed?: (engine: 'gemini-tts' | 'browser-tts') => void;
@@ -177,12 +180,16 @@ export function speakWithBrowserTts(opts: SpeakOptions, token: number): void {
       opts.onEnded?.();
       return;
     }
+    const emo = opts.emotion ? EMOTION_PROFILES[opts.emotion] : EMOTION_PROFILES.neutral;
     const utterance = new SpeechSynthesisUtterance(chunks[idx]);
     idx += 1;
     utterance.lang = targetLang;
-    utterance.rate = Math.max(0.75, Math.min(1.4, opts.speed ?? 1.0));
-    utterance.pitch = Math.max(0.75, Math.min(1.3, opts.pitch ?? (isFemale ? 1.08 : 0.96)));
-    utterance.volume = Math.max(0, Math.min(1, opts.volume ?? 0.95));
+    utterance.rate = Math.max(0.68, Math.min(1.45, (opts.speed ?? 1.0) * emo.rateMult));
+    utterance.pitch = Math.max(
+      0.7,
+      Math.min(1.38, (opts.pitch ?? (isFemale ? 1.08 : 0.96)) * emo.pitchMult)
+    );
+    utterance.volume = Math.max(0, Math.min(1, (opts.volume ?? 0.95) * emo.volumeMult));
     if (preferred) utterance.voice = preferred;
 
     utterance.onend = () => {
@@ -251,11 +258,14 @@ export function prefetchSceneVoice(params: {
   gender?: string;
   language?: string;
   style?: string;
+  emotion?: VoiceEmotion;
   mode?: VoiceEngineMode;
 }): void {
   if (params.mode === 'browser-tts' || params.mode === 'fast') return;
   if (!params.text || !params.text.trim()) return;
-  void fetchGeminiAudioUrl(params);
+  const emo = params.emotion ? EMOTION_PROFILES[params.emotion] : null;
+  const combinedStyle = [params.style, emo?.ttsStyle].filter(Boolean).join('. ');
+  void fetchGeminiAudioUrl({ ...params, style: combinedStyle || params.style });
 }
 
 /**
@@ -276,9 +286,13 @@ export async function speakSceneVoice(opts: SpeakOptions): Promise<void> {
   stopAllVoice();
   const myToken = currentSpeakToken;
   const mode = opts.mode ?? 'fast';
+  const emo = opts.emotion ? EMOTION_PROFILES[opts.emotion] : null;
+  const enrichedOpts: SpeakOptions = emo
+    ? { ...opts, style: [opts.style, emo.ttsStyle].filter(Boolean).join('. ') }
+    : opts;
 
   if (mode === 'browser-tts' || mode === 'fast') {
-    speakWithBrowserTts(opts, myToken);
+    speakWithBrowserTts(enrichedOpts, myToken);
     return;
   }
 
@@ -290,10 +304,10 @@ export async function speakSceneVoice(opts: SpeakOptions): Promise<void> {
     opts.onLoading?.(true);
     const fetchPromise = fetchGeminiAudioUrl({
       text: cleanText,
-      voice: opts.voice,
-      gender: opts.gender,
-      language: opts.language,
-      style: opts.style,
+      voice: enrichedOpts.voice,
+      gender: enrichedOpts.gender,
+      language: enrichedOpts.language,
+      style: enrichedOpts.style,
     });
     blobUrl = await Promise.race([
       fetchPromise,
@@ -307,14 +321,14 @@ export async function speakSceneVoice(opts: SpeakOptions): Promise<void> {
     if (mode === 'gemini-tts') {
       opts.onError?.('Gemini HD voice took too long — switched to instant voice so playback stays smooth.');
     }
-    speakWithBrowserTts(opts, myToken);
+    speakWithBrowserTts(enrichedOpts, myToken);
     return;
   }
 
   try {
     const audio = new Audio(blobUrl);
-    audio.volume = Math.max(0, Math.min(1, opts.volume ?? 0.95));
-    audio.playbackRate = Math.max(0.75, Math.min(1.4, opts.speed ?? 1.0));
+    audio.volume = Math.max(0, Math.min(1, (opts.volume ?? 0.95) * (emo?.volumeMult ?? 1)));
+    audio.playbackRate = Math.max(0.72, Math.min(1.42, (opts.speed ?? 1.0) * (emo?.rateMult ?? 1)));
     audio.onended = () => {
       if (myToken !== currentSpeakToken) return;
       currentAudio = null;
@@ -323,7 +337,7 @@ export async function speakSceneVoice(opts: SpeakOptions): Promise<void> {
     audio.onerror = () => {
       if (myToken !== currentSpeakToken) return;
       currentAudio = null;
-      speakWithBrowserTts(opts, myToken);
+      speakWithBrowserTts(enrichedOpts, myToken);
     };
     currentAudio = audio;
     opts.onEngineUsed?.('gemini-tts');

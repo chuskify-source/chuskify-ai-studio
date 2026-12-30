@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReelProject, SceneItem, VideoFrameStyle } from '../types/studio';
 import {
   drawChuskifySceneFrame,
   getCanvasDimensions,
+  getGlobalImageCache,
   preloadSceneImages,
 } from '../utils/reelRenderer';
 
@@ -39,19 +40,32 @@ export function SceneCanvasPreview({
 }: SceneCanvasPreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dragStateRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
-  const [imageCache, setImageCache] = useState<Map<string, HTMLImageElement>>(new Map());
+  // Read cached images synchronously so switching scenes never flashes blank
+  const [cacheTick, setCacheTick] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const dims = getCanvasDimensions(project.aspectRatio, 'preview');
+
+  const dims = useMemo(
+    () => getCanvasDimensions(project.aspectRatio, 'preview'),
+    [project.aspectRatio]
+  );
+
+  // Only preload network images if this scene actually renders a photo/image overlay
+  const needsPhoto = Boolean(
+    scene.customImageUrl ||
+      scene.useRealMascotPhoto ||
+      (project.style !== 'Chuskify Hybrid Infographic' && !scene.infographicWidget)
+  );
 
   useEffect(() => {
+    if (!needsPhoto) return;
     let active = true;
-    preloadSceneImages([scene]).then((cache) => {
-      if (active) setImageCache(cache);
+    preloadSceneImages([scene]).then(() => {
+      if (active) setCacheTick((n) => n + 1);
     });
     return () => {
       active = false;
     };
-  }, [scene.previewImageUrl, scene.customImageUrl]);
+  }, [needsPhoto, scene.customImageUrl, scene.previewImageUrl, scene.useRealMascotPhoto]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -59,6 +73,7 @@ export function SceneCanvasPreview({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const imageCache = getGlobalImageCache();
     const opts = { frameStyleOverride, showSafeGuides, showSelectionBox };
 
     if (!animate) {
@@ -79,34 +94,40 @@ export function SceneCanvasPreview({
     }
 
     let rafId = 0;
+    let lastDraw = 0;
     const start = performance.now();
+    const frameInterval = 1000 / 30; // Smooth 30fps cartoon feel with low CPU usage
     const loop = (now: number) => {
-      const t = ((now - start) / 4200) % 1;
-      drawChuskifySceneFrame(
-        ctx,
-        dims.width,
-        dims.height,
-        scene,
-        project,
-        t,
-        globalProgress,
-        imageCache,
-        showSubtitles,
-        customSubtitleText,
-        opts
-      );
+      if (now - lastDraw >= frameInterval) {
+        lastDraw = now;
+        const cycleMs = Math.max(3200, Math.min(8000, scene.duration * 650));
+        const t = ((now - start) / cycleMs) % 1;
+        drawChuskifySceneFrame(
+          ctx,
+          dims.width,
+          dims.height,
+          scene,
+          project,
+          t,
+          globalProgress,
+          imageCache,
+          showSubtitles,
+          customSubtitleText,
+          opts
+        );
+      }
       rafId = requestAnimationFrame(loop);
     };
     rafId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(rafId);
   }, [
     animate,
+    cacheTick,
     customSubtitleText,
     dims.height,
     dims.width,
     frameStyleOverride,
     globalProgress,
-    imageCache,
     project,
     scene,
     sceneProgress,
@@ -154,7 +175,7 @@ export function SceneCanvasPreview({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       title={draggable ? 'Drag on canvas to reposition character overlay' : undefined}
-      className={`block rounded-xl bg-[#062830] ${draggable ? (dragging ? 'cursor-grabbing' : 'cursor-grab') : ''} ${className}`}
+      className={`block rounded-xl bg-[#080B14] ${draggable ? (dragging ? 'cursor-grabbing' : 'cursor-grab') : ''} ${className}`}
     />
   );
 }

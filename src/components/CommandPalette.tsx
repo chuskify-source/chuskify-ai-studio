@@ -45,11 +45,17 @@ export function CommandPalette({
     }));
     base.push({
       id: 'act-chat',
-      label: 'Open AI Chat Director',
+      label: 'Open AI Assistant',
       hint: 'Action',
       onRun: onOpenChat,
     });
     if (onLoadTemplate) {
+      base.push({
+        id: 'tpl-indore',
+        label: 'Load CHUSKIFY Indore Launch Teaser (65s)',
+        hint: 'Template',
+        onRun: () => onLoadTemplate('chuskify-indore-65s'),
+      });
       base.push({
         id: 'tpl-part4',
         label: 'Load PART 4: Production Ready (80s Hybrid)',
@@ -78,31 +84,31 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-start justify-center bg-black/75 px-4 pt-20 backdrop-blur-xs"
+      className="fixed inset-0 z-[70] flex items-start justify-center bg-black/65 px-4 pt-20 backdrop-blur-[3px]"
       role="dialog"
       aria-modal="true"
       aria-label="Command palette"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#2f2f2f] bg-[#121212] shadow-2xl"
+        className="editor-popover w-full max-w-lg overflow-hidden rounded-2xl bg-[#111827]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-[#242424] px-4 py-3">
-          <Search className="h-4 w-4 text-[#D4AF37]" />
+        <div className="flex items-center gap-3 border-b border-[#1F2A3E] px-4 py-3.5">
+          <Search className="h-4 w-4 text-[#00D4FF]" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Jump to page, template, or action..."
-            className="flex-1 bg-transparent text-sm text-white placeholder-[#777777] focus:outline-none"
+            className="flex-1 border-none bg-transparent text-sm text-[#F1F5F9] placeholder-[#64748B] shadow-none focus:ring-0"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close command palette"
-            className="rounded-md p-1 text-[#888888] hover:text-white"
+            className="rounded-lg p-1 text-[#94A3B8] hover:bg-[#00D4FF]/12 hover:text-[#F1F5F9]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -110,7 +116,7 @@ export function CommandPalette({
 
         <div className="max-h-80 overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <p className="px-3 py-6 text-center text-xs text-[#888888]">No matching commands.</p>
+            <p className="px-3 py-6 text-center text-xs text-[#94A3B8]">No matching commands.</p>
           ) : (
             filtered.map((cmd) => (
               <button
@@ -120,10 +126,10 @@ export function CommandPalette({
                   cmd.onRun();
                   onClose();
                 }}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm text-[#E5E5E5] transition-colors hover:bg-[#1f1f1f] hover:text-[#F2D98A]"
+                className="flex w-full items-center justify-between rounded-[10px] px-3 py-2.5 text-left text-sm font-medium text-[#F1F5F9] hover:bg-[#00D4FF]/12 hover:text-[#00D4FF]"
               >
                 <span className="truncate">{cmd.label}</span>
-                <span className="ml-3 shrink-0 font-mono text-[11px] text-[#7A7A7A]">
+                <span className="ml-3 shrink-0 font-mono text-[11px] text-[#94A3B8]">
                   {cmd.hint}
                 </span>
               </button>
@@ -131,9 +137,9 @@ export function CommandPalette({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#222222] bg-[#0c0c0c] px-4 py-2 text-[11px] text-[#777777]">
+        <div className="flex items-center justify-between border-t border-[#1F2A3E] bg-[#080B14] px-4 py-2 text-[11px] text-[#94A3B8]">
           <span className="inline-flex items-center gap-1">
-            <Command className="h-3 w-3" /> Cmd/Ctrl + K anytime
+            <Command className="h-3 w-3 text-[#00D4FF]" /> Cmd/Ctrl + K anytime
           </span>
           <span>ESC to close</span>
         </div>

@@ -54,9 +54,9 @@ const TOOL_GUIDES: ToolGuideCard[] = [
     id: 'dashboard',
     category: 'Core Studio',
     icon: LayoutDashboard,
-    color: 'text-[#F2D98A]',
-    border: 'border-[#D4AF37]/30',
-    bg: 'bg-[#D4AF37]/10',
+    color: 'text-[#C084FC]',
+    border: 'border-[#A855F7]/55',
+    bg: 'bg-[#00D4FF]/12',
     title: 'Dashboard',
     tagline: 'Studio control center',
     whatItDoes: 'Projects, generated ideas, active render jobs aur exports ka quick overview dikhata hai.',
@@ -71,9 +71,9 @@ const TOOL_GUIDES: ToolGuideCard[] = [
     id: 'create',
     category: 'Core Studio',
     icon: PlusSquare,
-    color: 'text-teal-300',
-    border: 'border-teal-500/30',
-    bg: 'bg-teal-500/10',
+    color: 'text-[#00D4FF]',
+    border: 'border-[#00D4FF]/35',
+    bg: 'bg-[#00D4FF]/10',
     title: 'Create New Reel (30s – 12 min)',
     tagline: 'Topic se full multi-scene reel',
     whatItDoes: '30 second se 12 minute (720s) tak ki animated video script aur storyboard auto-generate karta hai.',
@@ -89,9 +89,9 @@ const TOOL_GUIDES: ToolGuideCard[] = [
     id: 'idea-lab',
     category: 'Core Studio',
     icon: Lightbulb,
-    color: 'text-amber-300',
-    border: 'border-amber-500/30',
-    bg: 'bg-amber-500/10',
+    color: 'text-[#FBBF24]',
+    border: 'border-[#F59E0B]/35',
+    bg: 'bg-[#F59E0B]/12',
     title: 'AI Idea Lab',
     tagline: 'Fresh reel concepts batch generator',
     whatItDoes: 'Daily, educational, funny ya promotional reel ideas hook aur audience ke saath generate karta hai.',
@@ -106,9 +106,9 @@ const TOOL_GUIDES: ToolGuideCard[] = [
     id: 'storyboard',
     category: 'Core Studio',
     icon: Clapperboard,
-    color: 'text-violet-300',
-    border: 'border-violet-500/30',
-    bg: 'bg-violet-500/10',
+    color: 'text-[#C084FC]',
+    border: 'border-[#2B3A55]',
+    bg: 'bg-[#00D4FF]/12',
     title: 'Storyboard Studio',
     tagline: 'Script review & scene approval gate',
     whatItDoes: 'Script refine karne, approve karne, aur har scene ko unique 2D animation widget assign karne ke liye.',
@@ -124,9 +124,9 @@ const TOOL_GUIDES: ToolGuideCard[] = [
     id: 'series',
     category: 'Core Studio',
     icon: Repeat2,
-    color: 'text-emerald-300',
-    border: 'border-emerald-500/30',
-    bg: 'bg-emerald-500/10',
+    color: 'text-[#34D399]',
+    border: 'border-[#10B981]/30',
+    bg: 'bg-[#10B981]/12',
     title: 'Daily Animated Series Creator',
     tagline: 'DAY 01/60 continuous storytelling',
     whatItDoes: 'Ek hi permanent cartoon host aur Progress Board ke sath continuous daily episodes banata hai.',
@@ -141,9 +141,9 @@ const TOOL_GUIDES: ToolGuideCard[] = [
     id: 'editor-left',
     category: 'Video Editor',
     icon: Layers,
-    color: 'text-teal-300',
-    border: 'border-teal-500/35',
-    bg: 'bg-teal-500/10',
+    color: 'text-[#00D4FF]',
+    border: 'border-[#00D4FF]/35',
+    bg: 'bg-[#00D4FF]/10',
     title: 'Pro Video Editor — Left Asset Panel (8 Tabs)',
     tagline: 'Brand, Chars, Import, SFX, BG, FX, Trans, AI Art',
     whatItDoes: 'Har scene ke visual layer, official Chuskify brand assets, effects aur transitions ko manually control karta hai.',
@@ -163,9 +163,9 @@ const TOOL_GUIDES: ToolGuideCard[] = [
     id: 'editor-canvas',
     category: 'Video Editor',
     icon: Film,
-    color: 'text-sky-300',
+    color: 'text-[#38BDF8]',
     border: 'border-sky-500/35',
-    bg: 'bg-sky-500/10',
+    bg: 'bg-[#38BDF8]/12',
     title: 'Pro Video Editor — Canvas & Visual Frames',
     tagline: 'Aspect Ratios, Frames & Drag-to-Position',
     whatItDoes: 'Live animated preview dikhata hai jahan aap mascot/image ko seedhe mouse ya touch se drag kar sakte ho.',
@@ -182,9 +182,9 @@ const TOOL_GUIDES: ToolGuideCard[] = [
     id: 'editor-inspector',
     category: 'Video Editor',
     icon: Palette,
-    color: 'text-amber-300',
-    border: 'border-amber-500/35',
-    bg: 'bg-amber-500/10',
+    color: 'text-[#FBBF24]',
+    border: 'border-[#F59E0B]/35',
+    bg: 'bg-[#F59E0B]/12',
     title: 'Pro Video Editor — Right Inspector (5 Tabs)',
     tagline: 'Char, Move, Audio, Text & Keyframes',
     whatItDoes: 'Selected scene ke fine-grained manual controls CapCut/Premiere style mein deta hai.',
@@ -202,9 +202,9 @@ const TOOL_GUIDES: ToolGuideCard[] = [
     id: 'editor-timeline',
     category: 'Video Editor',
     icon: Wand2,
-    color: 'text-rose-300',
-    border: 'border-rose-500/35',
-    bg: 'bg-rose-500/10',
+    color: 'text-[#FB7185]',
+    border: 'border-[#F43F5E]/35',
+    bg: 'bg-[#F43F5E]/12',
     title: '6-Track Drag-and-Drop Timeline',
     tagline: 'V1 Scenes • C1 Character • T1 Text • A1 VO • A2 SFX • A3 Music',
     whatItDoes: 'Color-coded multi-track timeline jisme scenes ko drag karke reorder, split, duplicate ya delete kar sakte ho.',
@@ -221,9 +221,9 @@ const TOOL_GUIDES: ToolGuideCard[] = [
     id: 'ai-chat-image',
     category: 'AI & Assets',
     icon: ImagePlus,
-    color: 'text-violet-300',
-    border: 'border-violet-500/35',
-    bg: 'bg-violet-500/10',
+    color: 'text-[#C084FC]',
+    border: 'border-[#2B3A55]',
+    bg: 'bg-[#00D4FF]/12',
     title: 'AI Chat Director & Image Generator',
     tagline: 'Script split + mascot reference images',
     whatItDoes: 'Do modes hain: "Chat & Split Scenes" aur "Generate Image" (gemini-3.1-flash-lite-image).',
@@ -257,9 +257,9 @@ const TOOL_GUIDES: ToolGuideCard[] = [
     id: 'voices',
     category: 'AI & Assets',
     icon: Mic,
-    color: 'text-emerald-300',
-    border: 'border-emerald-500/30',
-    bg: 'bg-emerald-500/10',
+    color: 'text-[#34D399]',
+    border: 'border-[#10B981]/30',
+    bg: 'bg-[#10B981]/12',
     title: 'Voice Library & Instant Voiceover',
     tagline: '0ms Fast Browser Voice vs Smart Auto vs Studio HD',
     whatItDoes: 'Voice delay aur beech mein rukne ki dikkat fix karne ke liye 3 playback modes aur 8 real SFX built-in hain.',
@@ -275,9 +275,9 @@ const TOOL_GUIDES: ToolGuideCard[] = [
     id: 'social',
     category: 'Setup & Security',
     icon: CalendarDays,
-    color: 'text-sky-300',
+    color: 'text-[#38BDF8]',
     border: 'border-sky-500/30',
-    bg: 'bg-sky-500/10',
+    bg: 'bg-[#38BDF8]/12',
     title: 'Social Automation Hub & Exports',
     tagline: 'MP4/WebM, SRT captions & 7-day calendar',
     whatItDoes: 'Real pacing (up to 120s high-quality capture) ke sath videos export karta hai aur Instagram/FB/YouTube schedule manage karta hai.',
@@ -292,9 +292,9 @@ const TOOL_GUIDES: ToolGuideCard[] = [
     id: 'mongoose-db',
     category: 'Setup & Security',
     icon: Database,
-    color: 'text-emerald-300',
-    border: 'border-emerald-500/30',
-    bg: 'bg-emerald-500/10',
+    color: 'text-[#34D399]',
+    border: 'border-[#10B981]/30',
+    bg: 'bg-[#10B981]/12',
     title: 'Mongoose Database & API Connections',
     tagline: 'MongoDB Atlas/Local + safe JSON fallback',
     whatItDoes: 'Projects, scenes, series, characters aur settings MongoDB (via Mongoose) mein persist hote hain.',
@@ -371,15 +371,15 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       {/* Header */}
-      <div className="studio-surface flex flex-col gap-4 rounded-2xl border border-[#2a261a] p-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="studio-surface flex flex-col gap-4 rounded-2xl border border-[#1F2A3E] p-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F2D98A]">
-            <BookOpen className="h-3.5 w-3.5 text-[#D4AF37]" /> Complete Tool-by-Tool Studio Guide
+          <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C084FC]">
+            <BookOpen className="h-3.5 w-3.5 text-[#00D4FF]" /> Complete Tool-by-Tool Studio Guide
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#F1F5F9]">
             Chuskify AI Studio Kaise Use Karein
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#A1A1A1]">
+          <p className="mt-1 max-w-2xl text-sm text-[#94A3B8]">
             Har module aur Pro Video Editor tool ki clear guide: kya kaam karta hai, kaise operate karein, aur aap kya-kya manually change kar sakte ho.
           </p>
         </div>
@@ -387,14 +387,14 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
           <button
             type="button"
             onClick={onOpenChat}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-violet-500/40 bg-violet-500/15 px-3.5 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/25"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#2B3A55] bg-[#00D4FF]/12 px-3.5 py-2 text-xs font-semibold text-[#C084FC] hover:bg-[#00D4FF]/12"
           >
             <Sparkles className="h-3.5 w-3.5" /> Open AI Chat &amp; Image Gen
           </button>
           <button
             type="button"
             onClick={() => onNavigate('editor')}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-semibold text-[#050505] hover:bg-[#F2D98A]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#00D4FF] px-4 py-2 text-xs font-semibold text-[#080B14] hover:bg-[#33DDFF]"
           >
             Open Pro Editor <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -406,7 +406,7 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
         {[
           {
             step: '01',
-            accent: 'text-teal-300 border-teal-500/30',
+            accent: 'text-[#00D4FF] border-[#00D4FF]/35',
             title: 'Brief ya Template Chuno',
             desc: 'Create New Reel mein topic likho (30s–12m) ya ready template load karo.',
             action: () => onNavigate('create'),
@@ -414,7 +414,7 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
           },
           {
             step: '02',
-            accent: 'text-violet-300 border-violet-500/30',
+            accent: 'text-[#C084FC] border-[#2B3A55]',
             title: 'Scenes & AI Images Banao',
             desc: 'Auto-Build ya AI Chat mein mascot reference se images aur alag-alag 2D scenes banao.',
             action: onOpenChat,
@@ -422,7 +422,7 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
           },
           {
             step: '03',
-            accent: 'text-amber-300 border-amber-500/30',
+            accent: 'text-[#FBBF24] border-[#F59E0B]/35',
             title: 'Pro Editor Mein Fine-Tune',
             desc: 'Drag-and-drop timeline, mascot pose, frames, FX aur 0ms instant voiceover ke sath edit karo.',
             action: () => onNavigate('editor'),
@@ -430,7 +430,7 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
           },
           {
             step: '04',
-            accent: 'text-emerald-300 border-emerald-500/30',
+            accent: 'text-[#34D399] border-[#10B981]/30',
             title: 'Export & Social Hub',
             desc: 'Real-paced WebM/MP4, SRT captions aur cover download karke social calendar chalao.',
             action: () => onNavigate('exports'),
@@ -439,14 +439,14 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
         ].map((item) => (
           <div
             key={item.step}
-            className={`flex flex-col justify-between rounded-2xl border bg-[#141414] p-4 ${item.accent.split(' ')[1]}`}
+            className={`flex flex-col justify-between rounded-2xl border bg-[#080B14] p-4 ${item.accent.split(' ')[1]}`}
           >
             <div>
               <span className={`font-mono text-xs font-bold ${item.accent.split(' ')[0]}`}>
                 STEP {item.step}
               </span>
-              <h2 className="mt-1 text-sm font-semibold text-white">{item.title}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-[#A1A1A1]">{item.desc}</p>
+              <h2 className="mt-1 text-sm font-semibold text-[#F1F5F9]">{item.title}</h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#94A3B8]">{item.desc}</p>
             </div>
             <button
               type="button"
@@ -460,15 +460,15 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
       </div>
 
       {/* Live Search & Category Filter */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[#262626] bg-[#121212] p-4 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-[#1F2A3E] bg-[#111827] p-4 md:flex-row md:items-center md:justify-between">
         <div className="relative flex-1 max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Tool search karo (e.g. timeline, mascot, sfx, mongoose, image)..."
-            className="w-full rounded-xl border border-[#2c2c2c] bg-[#0a0a0a] py-2 pl-9 pr-3 text-xs text-white placeholder-[#6f6f6f] focus:border-[#D4AF37] focus:outline-none"
+            className="w-full rounded-xl border border-[#1F2A3E] bg-[#080B14] py-2 pl-9 pr-3 text-xs text-[#F1F5F9] placeholder-[#6f6f6f] focus:border-[#00D4FF] focus:outline-none"
           />
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -479,8 +479,8 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
               onClick={() => setCategory(cat)}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 category === cat
-                  ? 'bg-[#D4AF37] text-[#050505]'
-                  : 'border border-[#2b2b2b] bg-[#181818] text-[#B5B5B5] hover:text-white'
+                  ? 'bg-[#00D4FF] text-[#080B14]'
+                  : 'border border-[#1F2A3E] bg-[#080B14] text-[#94A3B8] hover:text-[#F1F5F9]'
               }`}
             >
               {cat}
@@ -496,7 +496,7 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
           return (
             <div
               key={tool.id}
-              className={`flex flex-col justify-between rounded-2xl border bg-[#151515] p-5 ${tool.border}`}
+              className={`flex flex-col justify-between rounded-2xl border bg-[#080B14] p-5 ${tool.border}`}
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
@@ -505,7 +505,7 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
                       <Icon className="h-4 w-4" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-semibold text-white">{tool.title}</h3>
+                      <h3 className="text-sm font-semibold text-[#F1F5F9]">{tool.title}</h3>
                       <p className={`text-[11px] font-medium ${tool.color}`}>{tool.tagline}</p>
                     </div>
                   </div>
@@ -513,35 +513,35 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
                     <button
                       type="button"
                       onClick={() => (tool.openChat ? onOpenChat() : tool.page && onNavigate(tool.page))}
-                      className="shrink-0 rounded-lg border border-[#303030] bg-[#1e1e1e] px-2.5 py-1 text-[11px] font-semibold text-[#F2D98A] hover:border-[#D4AF37]/50"
+                      className="shrink-0 rounded-lg border border-[#2B3A55] bg-[#0D1322] px-2.5 py-1 text-[11px] font-semibold text-[#C084FC] hover:border-[#A855F7]/55"
                     >
                       Open
                     </button>
                   )}
                 </div>
 
-                <p className="mt-3 text-xs leading-relaxed text-[#D4D4D4]">{tool.whatItDoes}</p>
+                <p className="mt-3 text-xs leading-relaxed text-[#CBD5E1]">{tool.whatItDoes}</p>
 
                 <div className="mt-3 space-y-1.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[#8A8A8A]">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">
                     Kaise Use Karein
                   </p>
-                  <ul className="space-y-1.5 text-xs leading-relaxed text-[#B5B5B5]">
+                  <ul className="space-y-1.5 text-xs leading-relaxed text-[#94A3B8]">
                     {tool.howToUse.map((step) => (
                       <li key={step}>· {step}</li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="mt-3 border-t border-[#242424] pt-2.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[#8A8A8A]">
+                <div className="mt-3 border-t border-[#1F2A3E] pt-2.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">
                     Kya Change Kar Sakte Ho
                   </p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {tool.canChange.map((c) => (
                       <span
                         key={c}
-                        className="rounded-md border border-[#2c2c2c] bg-[#101010] px-2 py-0.5 text-[10px] text-[#CFCFCF]"
+                        className="rounded-md border border-[#1F2A3E] bg-[#111827] px-2 py-0.5 text-[10px] text-[#94A3B8]"
                       >
                         {c}
                       </span>
@@ -553,26 +553,26 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
           );
         })}
         {filteredTools.length === 0 && (
-          <div className="col-span-full rounded-2xl border border-[#262626] bg-[#141414] p-8 text-center text-xs text-[#9A9A9A]">
+          <div className="col-span-full rounded-2xl border border-[#1F2A3E] bg-[#080B14] p-8 text-center text-xs text-[#94A3B8]">
             Is search se koi tool match nahi hua. Filter clear karke dobara try karein.
           </div>
         )}
       </div>
 
       {/* Keyboard Shortcuts */}
-      <div className="rounded-2xl border border-[#262626] bg-[#151515] p-5">
+      <div className="rounded-2xl border border-[#1F2A3E] bg-[#080B14] p-5">
         <div className="flex items-center gap-2">
-          <Keyboard className="h-4 w-4 text-teal-300" />
-          <h2 className="text-sm font-semibold text-white">Pro Editor Keyboard Shortcuts</h2>
+          <Keyboard className="h-4 w-4 text-[#00D4FF]" />
+          <h2 className="text-sm font-semibold text-[#F1F5F9]">Pro Editor Keyboard Shortcuts</h2>
         </div>
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {SHORTCUTS.map((s) => (
             <div
               key={s.keys}
-              className="flex items-center justify-between gap-2 rounded-xl border border-[#252525] bg-[#0d0d0d] px-3 py-2 text-xs"
+              className="flex items-center justify-between gap-2 rounded-xl border border-[#1F2A3E] bg-[#080B14] px-3 py-2 text-xs"
             >
-              <span className="text-[#C4C4C4]">{s.desc}</span>
-              <kbd className="shrink-0 rounded border border-[#3a3a3a] bg-[#1b1b1b] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#F2D98A]">
+              <span className="text-[#CBD5E1]">{s.desc}</span>
+              <kbd className="shrink-0 rounded border border-[#2B3A55] bg-[#0D1322] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#C084FC]">
                 {s.keys}
               </kbd>
             </div>
@@ -581,11 +581,11 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
       </div>
 
       {/* Copyable AI Chat & Image Prompts */}
-      <div className="rounded-2xl border border-violet-500/30 bg-[#12101a] p-6 space-y-4">
+      <div className="rounded-2xl border border-[#2B3A55] hero-banner p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <MessageSquare className="h-4 w-4 text-violet-300" />
-            <h2 className="text-base font-semibold text-white">
+            <MessageSquare className="h-4 w-4 text-[#C084FC]" />
+            <h2 className="text-base font-semibold text-[#F1F5F9]">
               AI Chat &amp; Image Prompts (Copy Karke Try Karein)
             </h2>
           </div>
@@ -598,19 +598,19 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
           </button>
         </div>
         <p className="text-xs leading-relaxed text-[#CFC8E2]">
-          Chat mode mein script paste karo to AI pehle preview card dikhata hai (<strong className="text-white">Build All 2D Scenes</strong>). Image mode mein aap official <strong className="text-white">Chuskify Boy / Girl mascot</strong> ya <strong className="text-white">Golden Logo</strong> attach karke custom poster generate kar sakte ho.
+          Chat mode mein script paste karo to AI pehle preview card dikhata hai (<strong className="text-[#F1F5F9]">Build All 2D Scenes</strong>). Image mode mein aap official <strong className="text-[#F1F5F9]">Chuskify Boy / Girl mascot</strong> ya <strong className="text-[#F1F5F9]">Golden Logo</strong> attach karke custom poster generate kar sakte ho.
         </p>
         <div className="space-y-2">
           {CHAT_EXAMPLES.map((prompt, i) => (
             <div
               key={prompt}
-              className="flex items-center justify-between gap-3 rounded-xl border border-violet-500/20 bg-[#0b0a10] px-3.5 py-2.5 text-xs text-[#EDEDED]"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#2B3A55] bg-[#111827] px-3.5 py-2.5 text-xs text-[#F1F5F9]"
             >
               <span>{prompt}</span>
               <button
                 type="button"
                 onClick={() => copy(prompt, `chat-${i}`)}
-                className="shrink-0 inline-flex items-center gap-1 rounded-md border border-violet-500/30 px-2 py-1 text-[11px] text-violet-200 hover:bg-violet-500/15"
+                className="shrink-0 inline-flex items-center gap-1 rounded-md border border-[#2B3A55] px-2 py-1 text-[11px] text-[#C084FC] hover:bg-[#00D4FF]/12"
               >
                 {copiedKey === `chat-${i}` ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                 {copiedKey === `chat-${i}` ? 'Copied' : 'Copy'}
@@ -622,62 +622,62 @@ export function HowToUsePage({ onNavigate, onOpenChat }: HowToUsePageProps) {
 
       {/* Troubleshooting + Domain & OAuth Setup */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-[#262626] bg-[#151515] p-5 space-y-3">
+        <div className="rounded-2xl border border-[#1F2A3E] bg-[#080B14] p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <Volume2 className="h-4 w-4 text-emerald-300" />
-            <h3 className="text-sm font-semibold text-white">Voice, Mongoose DB &amp; Video FAQ</h3>
+            <Volume2 className="h-4 w-4 text-[#34D399]" />
+            <h3 className="text-sm font-semibold text-[#F1F5F9]">Voice, Mongoose DB &amp; Video FAQ</h3>
           </div>
-          <div className="space-y-2.5 text-xs leading-relaxed text-[#B5B5B5]">
+          <div className="space-y-2.5 text-xs leading-relaxed text-[#94A3B8]">
             <p>
-              <strong className="text-white">Voice slow thi ya ruk rahi thi?</strong> Editor ab <em className="text-emerald-300">Fast (0ms Browser Voice)</em> default par chalta hai taaki play dabate hi awaaz shuru ho. Smart Auto mode mein Gemini TTS 1.8s max wait karke fallback karta hai.
+              <strong className="text-[#F1F5F9]">Voice slow thi ya ruk rahi thi?</strong> Editor ab <em className="text-[#34D399]">Fast (0ms Browser Voice)</em> default par chalta hai taaki play dabate hi awaaz shuru ho. Smart Auto mode mein Gemini TTS 1.8s max wait karke fallback karta hai.
             </p>
             <p>
-              <strong className="text-white">MongoDB (Mongoose) kaise connect karein?</strong> Secrets/environment mein <code className="text-[#F2D98A]">MONGODB_URI</code> add karein. Unset hone par studio safe local JSON mirror par smoothly chalta hai.
+              <strong className="text-[#F1F5F9]">MongoDB (Mongoose) kaise connect karein?</strong> Secrets/environment mein <code className="text-[#C084FC]">MONGODB_URI</code> add karein. Unset hone par studio safe local JSON mirror par smoothly chalta hai.
             </p>
             <p>
-              <strong className="text-white">AI Image generation error 403/429?</strong> <code className="text-violet-300">gemini-3.1-flash-lite-image</code> ke liye Settings &gt; Secrets mein billing-enabled Gemini API key lagani hogi.
+              <strong className="text-[#F1F5F9]">AI Image generation error 403/429?</strong> <code className="text-[#C084FC]">gemini-3.1-flash-lite-image</code> ke liye Settings &gt; Secrets mein billing-enabled Gemini API key lagani hogi.
             </p>
             <p>
-              <strong className="text-white">Exported video chhota kyun banta tha?</strong> Ab export real pacing use karta hai (120s tak full smooth capture), aur har scene ke alag widgets, palettes, frames aur mascot overlays render hote hain.
+              <strong className="text-[#F1F5F9]">Exported video chhota kyun banta tha?</strong> Ab export real pacing use karta hai (120s tak full smooth capture), aur har scene ke alag widgets, palettes, frames aur mascot overlays render hote hain.
             </p>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#262626] bg-[#151515] p-5 space-y-3">
+        <div className="rounded-2xl border border-[#1F2A3E] bg-[#080B14] p-5 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <KeyRound className="h-4 w-4 text-[#D4AF37]" />
-              <h3 className="text-sm font-semibold text-white">Custom Domain &amp; OAuth Callback URLs</h3>
+              <KeyRound className="h-4 w-4 text-[#00D4FF]" />
+              <h3 className="text-sm font-semibold text-[#F1F5F9]">Custom Domain &amp; OAuth Callback URLs</h3>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('connections')}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#F2D98A] hover:underline"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#C084FC] hover:underline"
             >
               <Plug className="h-3 w-3" /> Connections
             </button>
           </div>
-          <p className="text-xs text-[#A1A1A1]">
-            <code className="text-[#F2D98A]">chuskifyaistudio.abasthan.app</code> aur <code className="text-[#F2D98A]">cinder-total-frog.abasthan.app</code> allowed hosts mein added hain. Meta / Google OAuth app mein ye redirect URIs add karein:
+          <p className="text-xs text-[#94A3B8]">
+            <code className="text-[#C084FC]">chuskifyaistudio.abasthan.app</code> aur <code className="text-[#C084FC]">cinder-total-frog.abasthan.app</code> allowed hosts mein added hain. Meta / Google OAuth app mein ye redirect URIs add karein:
           </p>
           <div className="space-y-2">
             {CALLBACK_URLS.map((c) => (
               <div
                 key={c.label}
-                className="flex items-center justify-between gap-2 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#1F2A3E] bg-[#080B14] px-3 py-2"
               >
                 <div className="min-w-0">
-                  <p className="text-[11px] font-medium text-[#F2D98A]">{c.label}</p>
-                  <p className="truncate font-mono text-[11px] text-[#C4C4C4]">{c.url}</p>
+                  <p className="text-[11px] font-medium text-[#C084FC]">{c.label}</p>
+                  <p className="truncate font-mono text-[11px] text-[#CBD5E1]">{c.url}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => copy(c.url, c.label)}
-                  className="shrink-0 rounded-md border border-[#333333] p-1.5 text-[#C4C4C4] hover:text-white"
+                  className="shrink-0 rounded-md border border-[#2B3A55] p-1.5 text-[#CBD5E1] hover:text-[#F1F5F9]"
                   title="Copy URL"
                 >
                   {copiedKey === c.label ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
+                    <Check className="h-3.5 w-3.5 text-[#10B981]" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
                   )}

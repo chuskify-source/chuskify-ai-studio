@@ -194,3 +194,81 @@ export const EFFECT_PRESETS = [
     effects: { brightness: 106, contrast: 96, saturation: 108, blur: 1.5, vignette: 20, grain: 0, sepia: 5 },
   },
 ];
+
+export interface AnimationStyleDef {
+  id: import('../types/studio').VideoStyle;
+  label: string;
+  category: import('../types/studio').VisualCategory;
+  bestFor: string;
+  accent: string;
+}
+
+export const ANIMATION_STYLES: AnimationStyleDef[] = [
+  { id: '2D Cartoon Animation', label: '2D Cartoon Animation', category: '2d_animation', bestFor: 'Stories, mascots & comedy', accent: '#F59E0B' },
+  { id: '2D Anime', label: '2D Anime', category: '2d_animation', bestFor: 'Emotional & dramatic arcs', accent: '#F43F5E' },
+  { id: 'Motion Graphics', label: 'Motion Graphics', category: 'motion_graphics', bestFor: 'Tech, SaaS & explainers', accent: '#14B8A6' },
+  { id: 'Whiteboard Animation', label: 'Whiteboard Animation', category: 'motion_graphics', bestFor: 'Teaching & step-by-step math', accent: '#38BDF8' },
+  { id: 'Flat Illustration', label: 'Flat Illustration', category: '2d_animation', bestFor: 'Clean brand & product videos', accent: '#8B5CF6' },
+  { id: 'Comic Style', label: 'Comic Style', category: '2d_animation', bestFor: 'Action, punchlines & hooks', accent: '#EF4444' },
+  { id: '2D Cinematic Storytelling', label: '2D Cinematic Storytelling', category: '2d_animation', bestFor: 'Deep emotional short films', accent: '#D4AF37' },
+  { id: 'Paper-Cut Animation', label: 'Paper-Cut Animation', category: '2d_animation', bestFor: 'Folklore & kids stories', accent: '#EC4899' },
+  { id: 'Isometric 2D Animation', label: 'Isometric 2D Animation', category: 'motion_graphics', bestFor: 'Systems, maps & architecture', accent: '#06B6D4' },
+  { id: 'Pixel-Art Animation', label: 'Pixel-Art Animation', category: '2d_animation', bestFor: 'Gaming & retro explainers', accent: '#A855F7' },
+  { id: 'Documentary-Style 2D Visuals', label: 'Documentary-Style 2D', category: '2d_animation', bestFor: 'History & real case studies', accent: '#94A3B8' },
+  { id: 'Educational Diagrams & Infographics', label: 'Educational Diagrams', category: 'motion_graphics', bestFor: 'Formulas, graphs & science', accent: '#10B981' },
+];
+
+export const VISUAL_CATEGORIES: Array<{
+  id: import('../types/studio').VisualCategory;
+  label: string;
+  description: string;
+}> = [
+  { id: '2d_animation', label: '2D Animation', description: 'Cartoon, anime, comic, paper-cut & 2D cinematic storytelling.' },
+  { id: 'motion_graphics', label: 'Motion Graphics & Diagrams', description: 'Kinetic typography, whiteboard, isometric & precise educational visuals.' },
+  { id: 'realistic_ai', label: 'Realistic AI Visuals (Separate)', description: 'Photorealistic AI stills/storyboards kept strictly separate from 2D animation.' },
+];
+
+export interface EmotionProfile {
+  id: import('../types/studio').VoiceEmotion;
+  label: string;
+  rateMult: number;
+  pitchMult: number;
+  volumeMult: number;
+  ttsStyle: string;
+  facialExpression: string;
+  musicMood: string;
+  color: string;
+}
+
+export const EMOTION_PROFILES: Record<import('../types/studio').VoiceEmotion, EmotionProfile> = {
+  neutral: { id: 'neutral', label: 'Neutral', rateMult: 1.0, pitchMult: 1.0, volumeMult: 1.0, ttsStyle: 'Clear, natural balanced delivery', facialExpression: 'Relaxed smile', musicMood: 'Subtle ambient pulse', color: '#A1A1A1' },
+  happy: { id: 'happy', label: 'Happy / Excited', rateMult: 1.12, pitchMult: 1.12, volumeMult: 1.0, ttsStyle: 'Cheerful, bright, upbeat and energetic', facialExpression: 'Wide joyful smile, raised brows', musicMood: 'Upbeat acoustic / bright synth', color: '#F59E0B' },
+  sad: { id: 'sad', label: 'Sad / Heartbroken', rateMult: 0.84, pitchMult: 0.9, volumeMult: 0.88, ttsStyle: 'Soft, slow, gentle and deeply emotional with pauses', facialExpression: 'Soft drooping eyes, slight frown', musicMood: 'Slow piano chords', color: '#60A5FA' },
+  angry: { id: 'angry', label: 'Angry / Intense', rateMult: 1.08, pitchMult: 0.94, volumeMult: 1.0, ttsStyle: 'Firm, intense, sharp and forceful', facialExpression: 'Furrowed brows, clenched jaw', musicMood: 'Driving low percussion', color: '#EF4444' },
+  suspense: { id: 'suspense', label: 'Suspense / Tension', rateMult: 0.86, pitchMult: 0.92, volumeMult: 0.86, ttsStyle: 'Whispering, hushed, deliberate pauses building tension', facialExpression: 'Wide alert eyes, leaning forward', musicMood: 'Dark drone & ticking pulse', color: '#8B5CF6' },
+  fear: { id: 'fear', label: 'Fear', rateMult: 1.05, pitchMult: 1.1, volumeMult: 0.88, ttsStyle: 'Breathy, trembling, nervous urgency', facialExpression: 'Raised worried brows, tense posture', musicMood: 'Eerie high strings', color: '#A78BFA' },
+  love: { id: 'love', label: 'Love / Warmth', rateMult: 0.92, pitchMult: 1.02, volumeMult: 0.92, ttsStyle: 'Warm, tender, affectionate and sincere', facialExpression: 'Gentle eyes, warm soft smile', musicMood: 'Warm guitar & pad', color: '#FB7185' },
+  confidence: { id: 'confidence', label: 'Confidence', rateMult: 1.0, pitchMult: 0.96, volumeMult: 1.0, ttsStyle: 'Steady, assured, clear authority', facialExpression: 'Standing tall, steady gaze', musicMood: 'Bold rhythmic underscore', color: '#D4AF37' },
+  sarcasm: { id: 'sarcasm', label: 'Sarcasm', rateMult: 0.96, pitchMult: 1.04, volumeMult: 0.96, ttsStyle: 'Wry, dry, playfully exaggerated emphasis', facialExpression: 'Raised single eyebrow, smirk', musicMood: 'Light quirky pizzicato', color: '#F97316' },
+  surprise: { id: 'surprise', label: 'Surprise', rateMult: 1.1, pitchMult: 1.18, volumeMult: 1.0, ttsStyle: 'Sudden, lively, amazed reaction', facialExpression: 'Open mouth, lifted eyebrows', musicMood: 'Quick chime stinger', color: '#2DD4BF' },
+  nervous: { id: 'nervous', label: 'Nervousness', rateMult: 1.08, pitchMult: 1.08, volumeMult: 0.9, ttsStyle: 'Hesitant, slightly rushed, uncertain pauses', facialExpression: 'Shifty eyes, tense shoulders', musicMood: 'Light ticking synth', color: '#FACC15' },
+  disappointed: { id: 'disappointed', label: 'Disappointment', rateMult: 0.86, pitchMult: 0.89, volumeMult: 0.88, ttsStyle: 'Heavy sigh, muted, low energy', facialExpression: 'Lowered gaze, slumped posture', musicMood: 'Sparse melancholic notes', color: '#64748B' },
+  motivation: { id: 'motivation', label: 'Motivation', rateMult: 1.06, pitchMult: 1.03, volumeMult: 1.0, ttsStyle: 'Inspiring, rising energy, determined conviction', facialExpression: 'Focused eyes, uplifting gesture', musicMood: 'Rising cinematic swell', color: '#10B981' },
+  calm: { id: 'calm', label: 'Calmness', rateMult: 0.9, pitchMult: 0.97, volumeMult: 0.9, ttsStyle: 'Peaceful, soothing, unhurried clarity', facialExpression: 'Serene open face', musicMood: 'Soft lo-fi breeze', color: '#38BDF8' },
+  crying: { id: 'crying', label: 'Crying / Choked', rateMult: 0.78, pitchMult: 1.06, volumeMult: 0.82, ttsStyle: 'Fragile, wavering, deeply heartbroken pauses', facialExpression: 'Teary eyes, trembling lip', musicMood: 'Delicate solo violin/piano', color: '#818CF8' },
+  laughter: { id: 'laughter', label: 'Laughter / Playful', rateMult: 1.14, pitchMult: 1.16, volumeMult: 1.0, ttsStyle: 'Lighthearted, chuckling, joyful comedic timing', facialExpression: 'Laughing eyes, open grin', musicMood: 'Bouncy playful beat', color: '#FBBF24' },
+};
+
+export const EDUCATIONAL_SUBJECTS = [
+  { id: 'General', label: 'Any Field / General', treatment: 'Structured explanation with clear examples and summary.' },
+  { id: 'Mathematics', label: 'Mathematics', treatment: 'Deterministic equations, graphs & geometry (SVG/MathJax safe).' },
+  { id: 'Physics', label: 'Physics', treatment: 'Force diagrams, experiments & motion vectors.' },
+  { id: 'Chemistry', label: 'Chemistry', treatment: 'Balanced reactions, molecular structures & lab visuals.' },
+  { id: 'Biology', label: 'Biology', treatment: 'Cells, organs & accurately labeled body systems.' },
+  { id: 'Computer Science', label: 'Programming & CS', treatment: 'Verified code blocks, flowcharts & network diagrams.' },
+  { id: 'History', label: 'History', treatment: 'Verified dates, historical maps & chronological timelines.' },
+  { id: 'Geography', label: 'Geography', treatment: 'Labeled terrain maps, climate zones & regions.' },
+  { id: 'Business', label: 'Business & Marketing', treatment: 'Clean charts, unit economics & real case frameworks.' },
+  { id: 'Storytelling', label: 'Stories & Creative', treatment: 'Hooks, character arcs, suspense, climax & emotional ending.' },
+];
+
